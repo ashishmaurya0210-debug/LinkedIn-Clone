@@ -1,0 +1,37 @@
+<% layout("layouts/boilerplates") %>
+
+<div class="row">
+    <div class="col-lg-8 offset-lg-4 mt-3">
+        <div class="card show-card" style="width: 35rem;">
+            <div class="container mt-2">
+                <div class="top-content mb-2">
+                    <h2>Edit Post</h2>
+                </div>
+
+                <form action="/home/<%= post._id %>/edit?_method=PUT"
+                      method="POST"
+                      enctype="multipart/form-data">
+
+                    <img src="<%= post.image.url %>" class="card-img-top" alt="Post content attachment">
+
+                    <div class="mb-3 mt-3">
+                        <label for="image" class="form-label">Upload Image</label>
+                        <input type="file" name="post[image]" class="form-control">
+                    </div>
+
+                    <div class="mb-3 mt-3">
+                        <label for="description" class="form-label">Post Content</label>
+                        <textarea class="form-control"
+                                  id="description"
+                                  name="post[description]"
+                                  rows="4"><%= post.description %></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary mb-3">Save Changes</button>
+                    <a href="/home/<%= post._id %>" class="btn btn-secondary mb-3">Cancel</a>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

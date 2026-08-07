@@ -1,0 +1,302 @@
+<% layout("layouts/boilerplates") %>
+
+<div class="row justify-content-center mx-0">
+    <div class="col-12 col-md-8 col-lg-6 mt-3">
+        <div
+            class="card show-card w-100 mx-auto"
+            style="max-width: 35rem;"
+        >
+
+            <div class="post-header d-flex align-items-center p-3">
+                <a href="/profile/<%= post.author._id %>">
+                    <div
+                        class="avatar-placeholder me-2"
+                        style="width: 40px; height: 40px; background-color: #a0a0a0; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;"
+                    >
+                        <img
+                            src="<%= post.author && post.author.profileImage ? post.author.profileImage.url : 'https://cdn-icons-png.flaticon.com/512/149/149071.png' %>"
+                            alt="<%= post.author ? post.author.username : 'User' %>"
+                            class="object-fit-cover"
+                            style="height: 40px; width: 40px; border-radius: 50%;"
+                        >
+                    </div>
+                </a>
+
+                <div>
+                    <h6 class="post-author-name m-0">
+                        <%= post.username %>
+                    </h6>
+
+                    <small class="text-muted">
+                        MERN Stack Developer
+                    </small>
+                </div>
+
+                <div class="dropdown post-options ms-auto">
+                    <button
+                        class="btn p-0 border-0 bg-transparent"
+                        type="button"
+                        id="postMenuButton"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                    >
+                        <i class="fa-solid fa-ellipsis-vertical dropdown-icon"></i>
+                    </button>
+
+                    <ul
+                        class="dropdown-menu dropdown-menu-end shadow-sm"
+                        aria-labelledby="postMenuButton"
+                    >
+                        <li>
+                            <a
+                                class="dropdown-item d-flex align-items-center text-secondary py-2"
+                                href="/home/<%= post._id %>/edit"
+                            >
+                                <i class="fa-regular fa-pen-to-square me-2"></i>
+                                Edit Post
+                            </a>
+                        </li>
+
+                        <li>
+                            <form
+                                action="/home/<%= post._id %>?_method=DELETE"
+                                method="POST"
+                                class="m-0"
+                            >
+                                <button
+                                    type="submit"
+                                    class="dropdown-item d-flex align-items-center text-danger py-2"
+                                >
+                                    <i class="fa-regular fa-trash-can me-2"></i>
+                                    Delete Post
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <img
+                src="<%= post.image.url %>"
+                class="card-img-top"
+                alt="Post content attachment"
+            >
+
+            <div class="card-body">
+                <p class="card-text">
+                    <%= post.description %>
+                </p>
+            </div>
+
+            <div
+                class="post-actions-footer d-flex align-items-center justify-content-between flex-wrap gap-2 p-2 border-top"
+            >
+                <form
+                    action="/home/<%= post._id %>/like"
+                    method="POST"
+                    class="d-inline"
+                >
+                    <button
+                        class="btn action-btn like-toggle-btn nav-link py-2 px-3 text-decoration-none d-flex align-items-center gap-2 rounded hover-bg-light"
+                    >
+                        <% if(currUser && post.likes.some(id => id.equals(currUser._id))) { %>
+
+                            <i class="fa-solid fa-thumbs-up fa-lg text-primary"></i>
+                            <span class="text-primary">Liked</span>
+
+                        <% } else { %>
+
+                            <i class="fa-regular fa-thumbs-up fa-lg"></i>
+                            <span>Like</span>
+
+                        <% } %>
+                    </button>
+                </form>
+
+                <!-- Added class 'comment-toggle-btn' for targeting with JavaScript -->
+                <button
+                    type="button"
+                    class="btn action-btn comment-toggle-btn"
+                >
+                    <i class="fa-regular fa-comment me-2"></i>
+                    <span>Comment</span>
+                </button>
+
+                <button
+                    class="btn btn-link nav-link text-muted py-2 px-3 text-decoration-none d-flex align-items-center gap-2 rounded hover-bg-light"
+                >
+                    <i class="fa-solid fa-share fa-lg"></i>
+                    <span>Share</span>
+                </button>
+            </div>
+
+            <!-- <div class="mb-3 offset-1">
+                <label for="exampleFormControlTextarea1" class="form-label">Comment</label>
+                <div class="comment d-flex">
+                    <textarea class="form-control" id="exampleFormControlTextarea1" rows="3"></textarea>
+                    <div class="send">
+                        <i class="fa-solid fa-paper-plane "></i>
+                    </div>
+                </div>
+            </div> -->
+
+            <div class="border-top">
+                <form
+                    id="commentForm"
+                    action="/home/<%= post._id %>/comments"
+                    method="POST"
+                    class="d-flex align-items-center mb-3 px-3 gap-2"
+                >
+                    <div
+                        class="avatar-placeholder flex-shrink-0 mt-3"
+                        style="width: 32px; height: 32px; background-color: #0a66c2; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px;"
+                    >
+                        <img
+                            src="<%= currUser && currUser.profileImage ? currUser.profileImage.url : 'https://cdn-icons-png.flaticon.com/512/149/149071.png' %>"
+                            alt="<%= currUser ? currUser.username : 'User' %>"
+                            class="object-fit-cover"
+                            style="height: 32px; width: 32px; border-radius: 50%;"
+                        >
+                    </div>
+
+                    <div
+                        class="input-group flex-grow-1 mt-3"
+                        style="min-width: 0;"
+                    >
+                        <input
+                            type="text"
+                            id="commentInput"
+                            name="comment[text]"
+                            class="form-control rounded-pill px-3"
+                            placeholder="Add a comment..."
+                            required
+                        >
+
+                        <button
+                            class="btn btn-outline-primary rounded-pill ms-2 px-3 btn-sm"
+                            type="submit"
+                        >
+                            Post
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="commentsList" class="comments-list border-top mb-3">
+
+                <% if(post.comments && post.comments.length > 0) { %>
+
+                    <% post.comments.forEach(comment => { %>
+
+                        <!-- Added position-relative so the ellipsis menu can align properly -->
+                        <div
+                            class="d-flex align-items-start mb-2 p-2 rounded bg-white shadow-sm position-relative comment-item"
+                        >
+                            <div
+                                class="avatar-placeholder me-2 flex-shrink-0"
+                                style="width: 30px; height: 30px; background-color: #707070; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px;"
+                            >
+                                <img
+                                    src="<%= comment.author && comment.author.profileImage ? comment.author.profileImage.url : 'https://cdn-icons-png.flaticon.com/512/149/149071.png' %>"
+                                    alt="<%= comment.author ? comment.author.username : 'User' %>"
+                                    class="object-fit-cover"
+                                    style="height: 30px; width: 30px; border-radius: 50%;"
+                                >
+                            </div>
+
+                            <div
+                                class="flex-grow-1 pe-4 border-bottom"
+                                style="min-width: 0;"
+                            >
+                                <div class="p-2 rounded">
+                                    <h6 class="m-0 small fw-bold text-dark">
+                                        <%= comment.author ? comment.author.username : 'Anonymous' %>
+                                    </h6>
+
+                                    <p
+                                        class="m-0 small text-secondary"
+                                        style="overflow-wrap: anywhere;"
+                                    >
+                                        <%= comment.text %>
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Vertical Ellipsis Dropdown Options Menu -->
+                            <div
+                                class="dropdown position-absolute top-0 end-0 mt-2 me-2"
+                            >
+                                <button
+                                    class="btn btn-link text-muted p-0 m-0 border-0 shadow-none btn-sm"
+                                    type="button"
+                                    data-bs-toggle="dropdown"
+                                    aria-expanded="false"
+                                >
+                                    <i class="fa-solid fa-ellipsis-vertical"></i>
+                                </button>
+
+                                <ul
+                                    class="dropdown-menu dropdown-menu-end shadow-sm border-0 py-1"
+                                    style="font-size: 13px;"
+                                >
+                                    <!-- Edit triggers a generic JavaScript prompt box to inline edit the comment text value -->
+                                    <% if(currUser) { %>
+
+                                        <li>
+                                            <button
+                                                class="dropdown-item py-1 text-primary d-flex align-items-center"
+                                                onclick="editComment('<%= post._id %>', '<%= comment._id %>', '<%= comment.text %>')"
+                                            >
+                                                <i class="fa-regular fa-pen-to-square me-2"></i>
+                                                Edit
+                                            </button>
+                                        </li>
+
+                                        <li>
+                                            <hr class="dropdown-divider my-1">
+                                        </li>
+
+                                        <!-- Delete triggers a direct hidden POST form request containing your method-override DELETE action -->
+                                        <li>
+                                            <form
+                                                action="/home/<%= post._id %>/comments/<%= comment._id %>?_method=DELETE"
+                                                method="POST"
+                                                class="d-inline"
+                                                onsubmit="return confirm('Delete this comment permanently?');"
+                                            >
+                                                <button
+                                                    type="submit"
+                                                    class="dropdown-item py-1 text-danger d-flex align-items-center"
+                                                >
+                                                    <i class="fa-regular fa-trash-can me-2"></i>
+                                                    Delete
+                                                </button>
+                                            </form>
+                                        </li>
+
+                                    <% } %>
+                                </ul>
+                            </div>
+                        </div>
+
+                    <% }) %>
+
+                <% } else { %>
+
+                    <p id="emptyCommentsMessage" class="text-muted small ps-2 m-0">
+                        No comments yet. Be the first to comment!
+                    </p>
+
+                <% } %>
+
+            </div>
+        </div>
+
+        <script>
+            window.currentPostId = "<%= post._id %>";
+
+            window.currentUserId =
+                "<%= currUser ? currUser._id.toString() : '' %>";
+        </script>
+    </div>
+</div>

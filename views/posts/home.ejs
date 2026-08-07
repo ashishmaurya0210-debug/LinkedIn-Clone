@@ -1,0 +1,268 @@
+<% layout("layouts/boilerplates") %>
+
+<div class="container main-layout mt-4">
+    <div class="row">
+        <div class="col-xl-3 col-lg-3 col-md-4 col-12 mb-4">
+            <div class="sidebar-left-container">
+                <div class="mock-card p-5 m-4 text-center">Left Sidebar Placeholder</div>
+            </div>
+        </div>
+        <div class="col-xl-6 col-lg-6 col-md-8 col-12 mb-4">
+            <div class="main-content-container">
+                
+                <!-- START OF MODIFIED CREATE POST DIV -->
+                <!-- 1. THE TRIGGER CARD -->
+                <div class="mock-card p-3 mb-4">
+                    <div class="form-group mb-3 d-flex align-items-center">
+                        <a href="/profile/<%= currUser._id %>">
+                            <div class="avatar-placeholder me-2" style="width: 40px; height: 40px; background-color: #a0a0a0; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; cursor: pointer;">
+                                <img src="<%= currUser && currUser.profileImage ? currUser.profileImage.url : 'https://cdn-icons-png.flaticon.com/512/149/149071.png' %>" alt="Me" class="object-fit-cover" style="height: 40px ; width: 40px ; border-radius: 50%;">
+                            </div>
+                        </a>    
+                        <input type="text" class="form-control rounded-pill py-2" id="createPost" placeholder="Start a post" data-bs-toggle="modal" data-bs-target="#linkedinPostModal" style="cursor: pointer;" readonly>
+                    </div>
+
+                    <div class="create-post-options d-flex justify-content-between align-items-center">
+                        <div class="post-option-btn" data-bs-toggle="modal" data-bs-target="#linkedinPostModal" style="cursor: pointer;">
+                            <label class="form-label m-0 d-flex align-items-center gap-2" style="cursor:pointer;">
+                                <i class="fa-regular fa-image fa-xl icon-photo"></i>
+                                <span>Media</span>
+                            </label>
+                        </div>
+
+                        <div class="post-option-btn text-muted" style="opacity: 0.6;">
+                            <a>
+                            <i class="fa-solid fa-video fa-xl icon-video"></i>
+                            <span>Video</span>
+                            </a>
+                        </div>
+
+                        <div class="post-option-btn text-muted" style="opacity: 0.6;">
+                            <a>
+                            <i class="fa-regular fa-calendar fa-xl icon-event"></i>
+                            <span>Event</span>
+                            </a>
+                        </div>
+
+                        <div class="post-option-btn text-muted" style="opacity: 0.6;">
+                            <a>
+                            <i class="fa-solid fa-align-left fa-xl icon-article"></i>
+                            <span>Write article</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. THE POP-OUT COMPOSER MODAL -->
+                <div class="modal fade" id="linkedinPostModal" tabindex="-1" aria-labelledby="linkedinPostModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered modal-lg">
+                        <div class="modal-content border-0 shadow-lg" style="border-radius: 12px;">
+                            <div class="modal-header border-0 pb-0">
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-placeholder me-2" style="width: 40px; height: 40px; background-color: #a0a0a0; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                                        <img src="<%= currUser && currUser.profileImage ? currUser.profileImage.url : 'https://cdn-icons-png.flaticon.com/512/149/149071.png' %>" alt="<%= currUser ? currUser.username : 'User' %>" class="object-fit-cover" style="height: 40px ; width: 40px ; border-radius: 50%;">
+                                    </div>
+                                    <div>
+                                        <h6 class="m-0 fw-bold"><%= currUser ? currUser.username : 'User Profile Name' %></h6>
+                                        <span class="text-muted small border rounded-pill px-2 py-0.5"><i class="fa-solid fa-earth-americas me-1"></i> Anyone</span>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn-close rounded-circle" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+
+                            <form action="/posts" method="POST" enctype="multipart/form-data">
+                                <div class="modal-body py-3">
+                                    <div class="form-group mb-3">
+                                        <textarea name="post[description]" class="form-control border-0 p-0 fs-5" rows="4" placeholder="What do you want to talk about?" style="resize: none; outline: none; box-shadow: none;" required></textarea>
+                                    </div>
+
+                                    <div class="p-3 border rounded bg-light">
+                                        <label for="mediaInput" class="form-label m-0 d-flex align-items-center gap-2 fw-semibold text-primary" style="cursor:pointer;">
+                                            <i class="fa-regular fa-image fa-xl icon-photo"></i>
+                                            <span>Select images or document files to share</span>
+                                        </label>
+                                        <input type="file" class="form-control form-control-sm mt-2" id="mediaInput" name="post[image]" accept="image/*">
+                                    </div>
+                                </div>
+
+                                <div class="modal-footer border-top d-flex justify-content-end pt-2">
+                                    <button type="submit" class="btn btn-primary btn-sm rounded-pill px-4 fw-bold" style="background-color: #0a66c2; border: none;">Create Post</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mock-card p-3 mb-4 post">
+                    <% posts.forEach(post => { %>
+                        <div class="card mb-3 others-post w-100">
+                            <div class="post-header d-flex align-items-center p-3">
+                                <a href="/profile/<%= post.author._id %>">
+                                    <div class="avatar-placeholder me-2" style="width: 40px; height: 40px; background-color: #a0a0a0; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                                        <img src="<%= post.author && post.author.profileImage ? post.author.profileImage.url : 'https://cdn-icons-png.flaticon.com/512/149/149071.png' %>" alt="<%= post.author ? post.author.username : 'User' %>" class="object-fit-cover" style="height: 40px ; width: 40px ; border-radius: 50%;">
+                                    </div>
+                                </a>
+                                <div>
+                                    <h6 class="post-author-name m-0"><%= post.username %></h6>
+                                    <small class="text-muted">MERN Stack Developer</small>
+                                </div>
+                            </div>
+                            <a href="/home/<%= post._id %>" class="text-decoration-none text-dark">
+                                <div class="post-image-wrapper">
+                                    <img src="<%= post.image.url %>" class="w-100 img-fluid" alt="Post content attachment">
+                                </div>
+                                <div class="card-body">
+                                    <p class="card-text"><%= post.description %></p>
+                                </div>
+                            </a>
+
+                            <div class="d-flex align-items-center justify-content-between text-muted fs-7 border-top p-1 ">
+                                <span><i class="fa-solid fa-thumbs-up text-primary me-1" style="margin-left: 2px;"></i><%= post.likes.length || 0 %></span>
+                                <span style="margin-right: 2px;"><%= post.comments ? post.comments.length : 0 %> comments</span>
+                            </div>
+                            
+                            <div class="post-actions-footer d-flex align-items-center justify-content-between p-2 border-top">
+                                <form action="/home/<%= post._id %>/like" method="POST" class="d-inline">
+                                    <button
+                                        class="btn action-btn like-toggle-btn nav-link py-2 px-3 text-decoration-none d-flex align-items-center gap-2 rounded hover-bg-light">
+                                        <% if(currUser && post.likes.some(id => id.equals(currUser._id))) { %>
+                                            <i class="fa-solid fa-thumbs-up fa-lg text-primary"></i>
+                                            <span class="text-primary">Liked</span>
+                                        <% } else { %>
+                                            <i class="fa-regular fa-thumbs-up fa-lg"></i>
+                                            <span>Like</span>
+                                        <% } %>
+                                    </button>
+                                </form>
+                                <!-- Added class 'comment-toggle-btn' for targeting with JavaScript -->
+                                <button type="button" class="btn action-btn comment-toggle-btn">
+                                    <i class="fa-regular fa-comment me-2"></i>
+                                    <span>Comment</span>
+                                </button>
+
+                                <button class="btn btn-link nav-link text-muted py-2 px-3 text-decoration-none d-flex align-items-center gap-2 rounded hover-bg-light">
+                                    <i class="fa-solid fa-share fa-lg"></i> 
+                                    <span>Share</span>
+                                </button>
+                            </div>
+
+                            <!-- NEW: Expandable Comment Box Section (Hidden by default) -->
+                            <div class="comment-section d-none border-top p-3 bg-light">
+                                <!-- Comment Submission Input Form -->
+                                <form action="/home/<%= post._id %>/comments" method="POST" class="d-flex align-items-center mb-3">
+                                    <div class="avatar-placeholder me-2" style="width: 32px; height: 32px; background-color: #0a66c2; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px;">
+                                        <img src="<%= currUser && currUser.profileImage ? currUser.profileImage.url : 'https://cdn-icons-png.flaticon.com/512/149/149071.png' %>" alt="<%= currUser ? currUser.username : 'User' %>" class="object-fit-cover" style="height: 40px ; width: 40px ; border-radius: 50%;">
+                                    </div>
+                                    <div class="input-group">
+                                        <input type="text" name="comment[text]" class="form-control rounded-pill px-3" placeholder="Add a comment..." required>
+                                        <button class="btn btn-outline-primary rounded-pill ms-2 px-3 btn-sm" type="submit">Post</button>
+                                    </div>
+                                </form>
+
+                                <!-- Display Existing Comments Container -->
+                                <!-- Display Existing Comments Container -->
+                                <div class="comments-list">
+                                    <% if (post.comments && post.comments.length > 0) { %>
+                                        <% post.comments.forEach(comment => { %>
+                                            <!-- Added position-relative so the ellipsis menu can align properly -->
+                                            <div class="d-flex align-items-start mb-2 p-2 rounded bg-white shadow-sm position-relative comment-item">
+                                                <div class="avatar-placeholder me-2" style="width: 30px; height: 30px; background-color: #707070; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px;">
+                                                    <img src="<%= comment.author && comment.author.profileImage ? comment.author.profileImage.url : 'https://cdn-icons-png.flaticon.com/512/149/149071.png' %>" alt="<%= comment.author ? comment.author.username : 'User' %>" class="object-fit-cover" style="height: 30px ; width: 30px ; border-radius: 50%;">
+                                                </div>
+                                                <div class="flex-grow-1 pe-4">
+                                                    <div class="p-2 rounded">
+                                                        <h6 class="m-0 small fw-bold text-dark"><%= comment.author ? comment.author.username : 'Anonymous' %></h6>
+                                                        <p class="m-0 small text-secondary"><%= comment.text %></p>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Vertical Ellipsis Dropdown Options Menu -->
+                                                <div class="dropdown position-absolute top-0 end-0 mt-2 me-2">
+                                                    <button class="btn btn-link text-muted p-0 m-0 border-0 shadow-none btn-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                                        <i class="fa-solid fa-ellipsis-vertical"></i>
+                                                    </button>
+                                                    <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 py-1" style="font-size: 13px;">
+                                                        <!-- Edit triggers a generic JavaScript prompt box to inline edit the comment text value -->
+                                                        <% if(currUser) { %> 
+                                                            <li>
+                                                                <button class="dropdown-item py-1 text-primary d-flex align-items-center" onclick="editComment('<%= post._id %>', '<%= comment._id %>', '<%= comment.text %>')">
+                                                                    <i class="fa-regular fa-pen-to-square me-2"></i> Edit
+                                                                </button>
+                                                            </li>
+                                                            <li><hr class="dropdown-divider my-1"></li>
+                                                            <!-- Delete triggers a direct hidden POST form request containing your method-override DELETE action -->
+                                                            <li>
+                                                                <form action="/home/<%= post._id %>/comments/<%= comment._id %>?_method=DELETE" method="POST" class="d-inline" onsubmit="return confirm('Delete this comment permanently?');">
+                                                                    <button type="submit" class="dropdown-item py-1 text-danger d-flex align-items-center">
+                                                                        <i class="fa-regular fa-trash-can me-2"></i> Delete
+                                                                    </button>
+                                                                </form>
+                                                            </li>
+                                                        <% } %>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        <% }) %>
+                                    <% } else { %>
+                                        <p class="text-muted small ps-2 m-0">No comments yet. Be the first to comment!</p>
+                                    <% } %>
+                                </div>
+
+                                <!-- Hidden Inline Update Form for JavaScript Prompt handling -->
+                                <form id="inline-edit-comment-form" method="POST" class="d-none">
+                                    <input type="hidden" name="comment[text]" id="inline-edit-comment-input">
+                                </form>
+                            </div>
+                            
+                        </div>
+                    <% }) %>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-lg-3 d-none d-lg-block mb-4">
+            <div class="sidebar-right-container d-flex flex-column gap-3">
+                
+                <!-- News Box -->
+                <div class="mock-card p-3 linkedin-news-box">
+                    <h4>LinkedIn News!</h4>
+                    <ul>
+                        <div class="linkedin-border">
+                            <li>
+                                <p class="linkedin-news">Get job ready with Jobs Bootcamp</p>
+                                <p class="linkedin-views">Top News - 31,407 readers</p>
+                            </li>
+                        </div>
+                        <div class="linkedin-border">
+                            <li>
+                                <p class="linkedin-news">The skills employers are looking for</p>
+                                <p class="linkedin-views">1d ago - 892 readers</p>
+                            </li>
+                        </div>
+                        <div class="linkedin-border">
+                            <li>
+                                <p class="linkedin-news">How WFH is impacting women</p>
+                                <p class="linkedin-views">7h ago - 1,996 readers</p>
+                            </li>
+                        </div>
+                        <div class="linkedin-border">
+                            <li>
+                                <p class="linkedin-news">IT majors rethink return to office</p>
+                                <p class="linkedin-views">2d ago - 8,555 readers</p>
+                            </li>
+                        </div>
+                        <div class="linkedin-border">
+                            <li>
+                                <p class="linkedin-news">The fastest growing jobs in India</p>
+                                <p class="linkedin-views">2d ago - 16,376 readers</p>
+                            </li>
+                        </div>
+                    </ul>
+                </div>
+                <!-- FOOTER CONTAINER WITH BLOCK ISOLATION -->
+                <div class="px-2 mt-2 w-100 clearfix display-block position-relative" style="display: block; clear: both;">
+                    <%- include("../includes/footer.ejs") %>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
