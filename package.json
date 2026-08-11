@@ -7,8 +7,8 @@
   "type": "commonjs",
   "main": "index.js",
   "scripts": {
-  "start": "node app.js",
-  "dev": "nodemon app.js"
+    "start": "node app.js",
+    "dev": "nodemon app.js"
   },
   "dependencies": {
     "connect-flash": "^0.1.1",
@@ -21,6 +21,7 @@
     "flash": "^1.1.0",
     "joi": "^18.2.3",
     "method-override": "^3.0.0",
+    "mongodb": "^7.5.0",
     "mongoose": "^9.7.3",
     "multer": "^2.2.0",
     "passport": "^0.7.0",
