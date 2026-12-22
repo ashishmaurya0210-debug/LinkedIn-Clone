@@ -5,26 +5,14 @@ const defaultProfileImage =
     "https://cdn-icons-png.flaticon.com/512/149/149071.png";
 
 window.socket.on("connect", () => {
-    console.log("Socket connected:", window.socket.id);
-
     // Only show.ejs has currentPostId
     if (window.currentPostId) {
         window.socket.emit(
             "join-post",
             window.currentPostId
         );
-
-        console.log(
-            "Joining room:",
-            window.currentPostId
-        );
     }
 });
-
-window.socket.on("disconnect", () => {
-    console.log("Socket disconnected");
-});
-
 
 // Comment form exists only on show.ejs
 const commentForm =
@@ -310,6 +298,8 @@ function createCommentDropdown(comment) {
 
     const editButton =
         document.createElement("button");
+
+    editButton.type = "button";
 
     editButton.className =
         "dropdown-item py-1 text-primary d-flex align-items-center";

@@ -1,72 +1,62 @@
-const Posts = require('../models/posts');
-const ExpressError = require('../utils/ExpressError');
+const Post = require('../models/post');
 const Comment = require('../models/comment');
+const ExpressError = require('../utils/ExpressError');
 
-module.exports.comment = async(req , res) => {
+function readCommentText(req) {
+    const text = req.body?.comment?.text;
+
+    if (typeof text !== 'string' || !text.trim()) {
+        throw new ExpressError(400, 'Comment cannot be empty!');
+    }
+    return text.trim();
+}
+
+module.exports.createComment = async (req, res) => {
     const { id } = req.params;
-    const post = await Posts.findById(id);
+    const text = readCommentText(req);
 
-    if(!post) {
-        throw new ExpressError(404 , "Post not found!");
+    if (!(await Post.exists({ _id: id }))) {
+        throw new ExpressError(404, 'Post not found!');
     }
 
-    const text = req.body.comment?.text?.trim();
+    const comment = await Comment.create({ text, author: req.user._id });
+    await Post.updateOne({ _id: id }, { $push: { comments: comment._id } });
 
-    if(!text) {
-        throw new ExpressError(400 , "comment not found!");
-    }
-
-    const comment = new Comment({
-        text : text,
-        author: req.user._id
+    req.app.get('io').to(`post:${id}`).emit('comment-added', {
+        postId: id,
+        _id: comment._id.toString(),
+        text: comment.text,
+        author: {
+            _id: req.user._id.toString(),
+            username: req.user.username,
+            profileImage: req.user.profileImage?.url || null
+        }
     });
 
-    await comment.save();
-    post.comments.push(comment._id);
-    await post.save();
-
-    const populatedComment = await Comment.findById(comment._id)
-                                                                .populate('author');
-
-    const commentData = {
-        postId: id,
-        _id: populatedComment._id.toString(),
-        text: populatedComment.text,
-        author: {
-            _id: populatedComment.author._id.toString(),
-            username: populatedComment.author.username,
-            profileImage: populatedComment.author.profileImage && 
-                        populatedComment.author.profileImage.url 
-                        ? populatedComment.author.profileImage.url 
-                        : null
-        }
-    } 
-    const io = req.app.get("io");
-    io.to(id).emit("comment-added" , commentData);
-
-    if(req.get("accept") && req.get("accept").includes("application/json")) {
-        return res.status(201).json({
-            success: true
-        });
+    if (req.get('accept')?.includes('application/json')) {
+        return res.status(201).json({ success: true });
     }
 
-    req.flash("success" , "Comment added successfully!");
-    return res.redirect(`/home/${id}`);
-}
-
-module.exports.updateComment = async(req , res) => {
-    const { id , commentId } = req.params;
-    const updatedComment = await Comment.findByIdAndUpdate(commentId , {text : req.body.comment.text});
-
-    req.flash("success" , "Comment updated successfully!");
+    req.flash('success', 'Comment added successfully!');
     res.redirect(`/home/${id}`);
-}
+};
 
-module.exports.destroyComment = async(req , res) => {
-    const { id , commentId } = req.params;
-    const updatedPost = await Posts.findByIdAndUpdate(id , {$pull : {comments : commentId }});
-    const deletedComment = await Comment.findByIdAndDelete(commentId);
+module.exports.updateComment = async (req, res) => {
+    const { id, commentId } = req.params;
+    const text = readCommentText(req);
 
-    req.flash("success" , "Comment deleted successfully!");
+    await Comment.updateOne({ _id: commentId }, { text });
+
+    req.flash('success', 'Comment updated successfully!');
     res.redirect(`/home/${id}`);
-}
+};
+
+module.exports.destroyComment = async (req, res) => {
+    const { id, commentId } = req.params;
+
+    await Post.updateOne({ _id: id }, { $pull: { comments: commentId } });
+    await Comment.deleteOne({ _id: commentId });
+
+    req.flash('success', 'Comment deleted successfully!');
+    res.redirect(`/home/${id}`);
+};

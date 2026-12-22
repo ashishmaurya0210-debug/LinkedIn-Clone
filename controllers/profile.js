@@ -1,65 +1,52 @@
-const Posts = require('../models/posts');
+const Post = require('../models/post');
 const User = require('../models/user');
 const ExpressError = require('../utils/ExpressError');
-const { uploadImage } = require('../utils/uploadCloudinary.js');
+const { uploadImage } = require('../utils/uploadCloudinary');
 
-module.exports.profile = async(req , res) => {
-    const { id } = req.params;
-    const foundUser = await User.findById(id);
+// Decides which button the profile page shows
+function getConnectionStatus(me, otherId) {
+    if (!me) return 'none';
 
-    if(!foundUser) {
-        throw new ExpressError(404 , "User not found!");
-    }
+    const has = (list) => list.some((id) => id.equals(otherId));
 
-    const foundPost = await Posts.find({ author: id })
-        .populate('author')
-        .populate({
-            path: "comments",
-            populate: {
-                path: "author"
-            }
-        });
-
-    res.render('profile/profile.ejs' , {user : foundUser , posts : foundPost });
+    if (has(me.connections)) return 'connected';
+    if (has(me.receivedRequests)) return 'received';
+    if (has(me.sentRequests)) return 'sent';
+    return 'none';
 }
 
-module.exports.avatar = async(req , res) => {
+module.exports.showProfile = async (req, res) => {
+    const { id } = req.params;
+    const user = await User.findById(id);
+
+    if (!user) {
+        throw new ExpressError(404, 'User not found!');
+    }
+
+    const posts = await Post.find({ author: id })
+        .populate('author')
+        .populate({ path: 'comments', populate: { path: 'author' } })
+        .sort({ createdAt: -1 });
+
+    res.render('profile/profile.ejs', {
+        user,
+        posts,
+        isOwnProfile: Boolean(req.user?._id.equals(user._id)),
+        connectionStatus: getConnectionStatus(req.user, user._id)
+    });
+};
+
+module.exports.updateAvatar = async (req, res) => {
     const { id } = req.params;
 
-    if(!req.file) {
-        req.flash(
-            "error" ,
-            "Please select an image!"
-        );
-
+    if (!req.file) {
+        req.flash('error', 'Please select an image!');
         return res.redirect(`/profile/${id}`);
     }
 
-    const result = await uploadImage(
-        req.file.buffer ,
-        "linkedin-clone/profiles"
-    );
+    const profileImage = await uploadImage(req.file.buffer, 'linkedin-clone/profiles');
+    await User.updateOne({ _id: req.user._id }, { profileImage });
 
-    const updatedUser =
-        await User.findByIdAndUpdate(id,
-            {
-                profileImage: {
-                    url:result.secure_url,
-                    filename: result.public_id
-                }
-            }, 
-            {new: true}
-        );
-
-    if(!updatedUser) {
-        req.flash(
-            "error" ,
-            "User not found!"
-        );
-        return res.redirect("/");
-    }
-
-    req.flash("success" , "Profile image updated!");
-
+    req.flash('success', 'Profile image updated!');
     res.redirect(`/profile/${id}`);
 };

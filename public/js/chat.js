@@ -20,14 +20,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    console.log("chat.js loaded");
-
-    console.log(
-        "Socket available:",
-        window.socket
-    );
-
-
     function scrollToBottom() {
 
         messagesContainer.scrollTop =
@@ -75,12 +67,14 @@ document.addEventListener("DOMContentLoaded", () => {
                 );
 
 
+                // Session expired: the server redirected to login
+                if(response.redirected) {
+                    window.location.href = response.url;
+                    return;
+                }
+
                 if(!response.ok) {
-
-                    console.log(
-                        "Message could not be sent"
-                    );
-
+                    alert("Message could not be sent. Please try again.");
                     return;
                 }
 
@@ -106,12 +100,6 @@ document.addEventListener("DOMContentLoaded", () => {
     window.socket.on(
         "new-message",
         (message) => {
-
-            console.log(
-                "NEW MESSAGE RECEIVED:",
-                message
-            );
-
 
             if(
                 message.conversationId !==

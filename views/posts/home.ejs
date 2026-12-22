@@ -73,7 +73,7 @@
                 <!-- Stats -->
                 <div class="border-top border-bottom">
 
-                    <
+                    <a
                         href="/myNetwork"
                         class="text-decoration-none text-body"
                     >
@@ -339,16 +339,18 @@
                                                     </div>
                                                 </div>
 
-                                                <!-- Vertical Ellipsis Dropdown Options Menu -->
+                                                <% if(currUser && comment.author && comment.author._id.equals(currUser._id)) { %>
+<!-- Vertical Ellipsis Dropdown Options Menu -->
                                                 <div class="dropdown position-absolute top-0 end-0 mt-2 me-2">
                                                     <button class="btn btn-link text-muted p-0 m-0 border-0 shadow-none btn-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                                                         <i class="fa-solid fa-ellipsis-vertical"></i>
                                                     </button>
                                                     <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 py-1" style="font-size: 13px;">
                                                         <!-- Edit triggers a generic JavaScript prompt box to inline edit the comment text value -->
-                                                        <% if(currUser) { %> 
-                                                            <li>
-                                                                <button class="dropdown-item py-1 text-primary d-flex align-items-center" onclick="editComment('<%= post._id %>', '<%= comment._id %>', '<%= comment.text %>')">
+                                                                                                                    <li>
+                                                                <button type="button" class="dropdown-item py-1 text-primary d-flex align-items-center edit-comment-btn" data-post-id="<%= post._id %>"
+                                                data-comment-id="<%= comment._id %>"
+                                                data-comment-text="<%= comment.text %>">
                                                                     <i class="fa-regular fa-pen-to-square me-2"></i> Edit
                                                                 </button>
                                                             </li>
@@ -361,20 +363,15 @@
                                                                     </button>
                                                                 </form>
                                                             </li>
-                                                        <% } %>
                                                     </ul>
                                                 </div>
+<% } %>
                                             </div>
                                         <% }) %>
                                     <% } else { %>
                                         <p class="text-muted small ps-2 m-0">No comments yet. Be the first to comment!</p>
                                     <% } %>
                                 </div>
-
-                                <!-- Hidden Inline Update Form for JavaScript Prompt handling -->
-                                <form id="inline-edit-comment-form" method="POST" class="d-none">
-                                    <input type="hidden" name="comment[text]" id="inline-edit-comment-input">
-                                </form>
                             </div>
                             
                         </div>

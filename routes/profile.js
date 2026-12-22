@@ -1,21 +1,18 @@
 const express = require('express');
+const router = express.Router();
 const wrapAsync = require('../utils/wrapAsync');
-const Router = express.Router();
 const profileController = require('../controllers/profile');
-const { isLoggedIn } = require('../middleware.js');
+const upload = require('../middleware/upload');
+const { isLoggedIn, isProfileOwner } = require('../middleware/auth');
 
-const multer = require('multer');
+router.get('/profile/:id', wrapAsync(profileController.showProfile));
 
-const storage = multer.memoryStorage();
+router.post(
+    '/profile/:id/avatar',
+    isLoggedIn,
+    isProfileOwner,
+    upload.single('avatar'),
+    wrapAsync(profileController.updateAvatar)
+);
 
-const upload = multer({ storage });
-
-Router
-    .route('/profile/:id')
-    .get(wrapAsync(profileController.profile));
-
-Router
-    .route('/profile/:id/avatar')
-    .post(upload.single('avatar') , wrapAsync(profileController.avatar));
-
-module.exports = Router;
+module.exports = router;

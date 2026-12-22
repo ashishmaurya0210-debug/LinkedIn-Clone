@@ -1,10 +1,9 @@
 <% layout("layouts/boilerplates") %>
 
-<div class="row mt-5">
-    <div class="col-8 offset-2">
-        <div class="alert alert-danger">
-            <h3>err.statusCode: <%= err.statusCode %></h3>
-            <p>err.message: <%= err.message %></p>
-        </div>
+<div class="container mt-5">
+    <div class="card border-0 shadow-sm p-5 text-center mx-auto" style="max-width: 560px; border-radius: 12px;">
+        <h1 class="fw-bold text-primary"><%= statusCode %></h1>
+        <p class="fs-5 mb-4"><%= message %></p>
+        <a href="/" class="btn btn-outline-primary rounded-pill align-self-center px-4">Back to home</a>
     </div>
 </div>

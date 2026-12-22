@@ -3,210 +3,105 @@ const Message = require('../models/message');
 const User = require('../models/user');
 const ExpressError = require('../utils/ExpressError');
 
-
-module.exports.inbox = async(req , res) => {
-
-    const conversations = await Conversation.find({
+// Only returns a conversation the logged-in user is part of
+function findMyConversation(req) {
+    return Conversation.findOne({
+        _id: req.params.conversationId,
         participants: req.user._id
-    })
-    .populate("participants")
-    .populate({
-        path: "lastMessage",
-        populate: {
-            path: "sender"
-        }
-    })
-    .sort({
-        updatedAt: -1
     });
+}
 
+module.exports.inbox = async (req, res) => {
+    const conversations = await Conversation.find({ participants: req.user._id })
+        .populate('participants')
+        .populate('lastMessage')
+        .sort({ updatedAt: -1 });
 
-    res.render("messages/inbox.ejs" , {
-        conversations
-    });
+    res.render('messages/inbox.ejs', { conversations });
 };
 
-
-module.exports.startConversation = async(req , res) => {
-
+module.exports.startConversation = async (req, res) => {
     const { userId } = req.params;
 
-
-    if(req.user._id.equals(userId)) {
-
-        req.flash("error" , "You cannot message yourself!");
-
+    if (req.user._id.equals(userId)) {
+        req.flash('error', 'You cannot message yourself!');
         return res.redirect(`/profile/${userId}`);
     }
 
-
     const otherUser = await User.findById(userId);
 
-
-    if(!otherUser) {
-
-        req.flash("error" , "User not found!");
-
-        return res.redirect("/");
+    if (!otherUser) {
+        req.flash('error', 'User not found!');
+        return res.redirect('/');
     }
 
+    const participants = [req.user._id, otherUser._id];
 
-    let conversation = await Conversation.findOne({
-        participants: {
-            $all: [
-                req.user._id,
-                otherUser._id
-            ]
-        }
-    });
+    const conversation =
+        (await Conversation.findOne({ participants: { $all: participants } })) ||
+        (await Conversation.create({ participants }));
 
+    res.redirect(`/messages/${conversation._id}`);
+};
 
-    if(!conversation) {
+module.exports.showConversation = async (req, res) => {
+    const conversation = await findMyConversation(req).populate('participants');
 
-        conversation = new Conversation({
-            participants: [
-                req.user._id,
-                otherUser._id
-            ]
-        });
-
-        await conversation.save();
-    }
-
-
-    res.redirect(
-        `/messages/${conversation._id}`
+    const otherUser = conversation?.participants.find(
+        (person) => !person._id.equals(req.user._id)
     );
+
+    if (!otherUser) {
+        throw new ExpressError(404, 'Conversation not found!');
+    }
+
+    const messages = await Message.find({ conversation: conversation._id })
+        .sort({ createdAt: 1 });
+
+    res.render('messages/chat.ejs', { conversation, messages, otherUser });
 };
 
+module.exports.sendMessage = async (req, res) => {
+    const rawText = req.body?.message?.text;
+    const text = typeof rawText === 'string' ? rawText.trim() : '';
 
-module.exports.showConversation = async(req , res) => {
-
-    const { conversationId } = req.params;
-
-
-    const conversation = await Conversation.findOne({
-        _id: conversationId,
-        participants: req.user._id
-    })
-    .populate("participants");
-
-
-    if(!conversation) {
-
-        throw new ExpressError(
-            404,
-            "Conversation not found!"
-        );
+    if (!text) {
+        throw new ExpressError(400, 'Message cannot be empty!');
     }
 
+    const conversation = await findMyConversation(req);
 
-    const messages = await Message.find({
-        conversation: conversationId
-    })
-    .populate("sender")
-    .sort({
-        createdAt: 1
-    });
-
-
-    const otherUser =
-        conversation.participants.find(
-            person =>
-                !person._id.equals(req.user._id)
-        );
-
-
-    res.render("messages/chat.ejs" , {
-        conversation,
-        messages,
-        otherUser
-    });
-};
-
-
-module.exports.sendMessage = async(req , res) => {
-
-    const { conversationId } = req.params;
-
-    const text =
-        req.body.message?.text?.trim();
-
-
-    if(!text) {
-
-        throw new ExpressError(
-            400,
-            "Message cannot be empty!"
-        );
+    if (!conversation) {
+        throw new ExpressError(404, 'Conversation not found!');
     }
 
-
-    const conversation = await Conversation.findOne({
-        _id: conversationId,
-        participants: req.user._id
-    });
-
-
-    if(!conversation) {
-
-        throw new ExpressError(
-            404,
-            "Conversation not found!"
-        );
-    }
-
-    const message = new Message({
+    const message = await Message.create({
         conversation: conversation._id,
         sender: req.user._id,
-        text: text
+        text
     });
 
-    await message.save();
-
     conversation.lastMessage = message._id;
-
     await conversation.save();
 
-    await message.populate("sender");
+    // Send it to every open tab of both people
+    const rooms = conversation.participants.map((id) => `user:${id}`);
 
-    const receiverId = conversation.participants.find(
-            id =>
-                !id.equals(req.user._id)
-        );
-
-    const messageData = {
-        _id: message._id,
+    req.app.get('io').to(rooms).emit('new-message', {
+        _id: message._id.toString(),
         conversationId: conversation._id.toString(),
         text: message.text,
         sender: {
-            _id: message.sender._id,
-            username: message.sender.username,
-            profileImage:
-                message.sender.profileImage?.url || null
+            _id: req.user._id.toString(),
+            username: req.user.username,
+            profileImage: req.user.profileImage?.url || null
         },
         createdAt: message.createdAt
-    };
+    });
 
-    const io = req.app.get("io");
-
-    io.to(`user:${req.user._id}`)
-      .to(`user:${receiverId}`)
-      .emit(
-          "new-message",
-          messageData
-      );
-
-    if(
-        req.get("accept")
-            ?.includes("application/json")
-    ) {
-        return res.status(201).json({
-            success: true
-        });
+    if (req.get('accept')?.includes('application/json')) {
+        return res.status(201).json({ success: true });
     }
 
-    res.redirect(
-        `/messages/${conversationId}`
-    );
+    res.redirect(`/messages/${conversation._id}`);
 };

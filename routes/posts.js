@@ -1,44 +1,35 @@
 const express = require('express');
 const router = express.Router();
-const wrapAsync = require('../utils/wrapAsync.js');
-const ExpressError = require('../utils/ExpressError.js');
-const { postSchema } = require('../schema.js');
-// const Posts = require('../models/posts');
-const { isLoggedIn , isPostOwner } = require('../middleware.js');
-const postController = require('../controllers/posts.js');
+const wrapAsync = require('../utils/wrapAsync');
+const postController = require('../controllers/posts');
+const upload = require('../middleware/upload');
+const { validatePost } = require('../middleware/validate');
+const { isLoggedIn, isPostOwner } = require('../middleware/auth');
 
-const multer = require('multer');
+router.get('/', wrapAsync(postController.index));
 
-const storage = multer.memoryStorage();
-
-const upload = multer({ storage });
-// const {storage} = require --> this i will open when i have to do the cloud uploading
-
-const validatePost = (req , res , next) => {
-    const { error } = postSchema.validate(req.body);
-
-    if(error) {
-        throw new ExpressError(400 , error.details[0].message);
-    }
-    next();
-}
-
-router
-    .route('/')
-    .get(wrapAsync(postController.index));
+router.post(
+    '/posts',
+    isLoggedIn,
+    upload.single('post[image]'),
+    validatePost,
+    wrapAsync(postController.createPost)
+);
 
 router
     .route('/home/:id')
     .get(wrapAsync(postController.showPost))
-    .delete(isLoggedIn , isPostOwner , wrapAsync(postController.destroyRoute));
-
-router
-    .route('/posts')
-    .post(isLoggedIn , upload.single("post[image]") , validatePost , wrapAsync(postController.createNewPost));
+    .delete(isLoggedIn, isPostOwner, wrapAsync(postController.destroyPost));
 
 router
     .route('/home/:id/edit')
-    .get(isLoggedIn , isPostOwner , wrapAsync(postController.renderEditForm))
-    .put(isLoggedIn , isPostOwner , upload.single("post[image]") , validatePost , wrapAsync(postController.updatedPost));
+    .get(isLoggedIn, isPostOwner, wrapAsync(postController.renderEditForm))
+    .put(
+        isLoggedIn,
+        isPostOwner,
+        upload.single('post[image]'),
+        validatePost,
+        wrapAsync(postController.updatePost)
+    );
 
 module.exports = router;

@@ -1,123 +1,96 @@
-const Posts = require('../models/posts');
-const User = require('../models/user');
+const Post = require('../models/post');
+const Comment = require('../models/comment');
 const ExpressError = require('../utils/ExpressError');
-const { uploadImage } = require('../utils/uploadCloudinary.js');
+const { uploadImage } = require('../utils/uploadCloudinary');
 
+const POST_FOLDER = 'linkedin-clone/posts';
+const withComments = { path: 'comments', populate: { path: 'author' } };
 
-//index page
-module.exports.index = async(req , res) => {
-    if(!req.user) {
-        return res.render("users/welcome.ejs");
+module.exports.index = async (req, res) => {
+    if (!req.user) {
+        return res.render('users/welcome.ejs');
     }
 
-    const currentUser = await User.findById(req.user._id);
-    const allowedUser = [...currentUser.connections , currentUser._id];
+    // Feed: my posts and my connections' posts
+    const authors = [...req.user.connections, req.user._id];
 
+    const posts = await Post.find({ author: { $in: authors } })
+        .populate('author')
+        .populate(withComments)
+        .sort({ createdAt: -1 });
 
-    const posts = await Posts.find({
-        author: {
-            $in : allowedUser
-        }
-    })
-     .populate('author')
-     .populate({
-        path: 'comments',
-        populate: {
-            path: 'author'
-        }
-     })
-     .sort({
-        createdAt: -1
-     });
-
-     res.render('posts/home.ejs' , { posts });
+    // Skip posts whose author account no longer exists
+    res.render('posts/home.ejs', { posts: posts.filter((post) => post.author) });
 };
 
-///show route
-module.exports.showPost = async(req , res) => {
-    const { id } = req.params;
-    const post = await Posts.findById(id)
-     .populate('author')
-     .populate({
-        path: 'comments',
-        populate: {
-            path: 'author'
-        }
-     });
+module.exports.showPost = async (req, res) => {
+    const post = await Post.findById(req.params.id)
+        .populate('author')
+        .populate(withComments);
 
-    if(!post) {
-        throw new ExpressError(404 , "Post not found!!");
+    if (!post || !post.author) {
+        throw new ExpressError(404, 'Post not found!');
     }
 
-    res.render('posts/show.ejs' , { post });
+    res.render('posts/show.ejs', { post });
 };
 
-module.exports.createNewPost = async(req , res) => {
-    const newPost = new Posts(req.body.post);
+module.exports.createPost = async (req, res) => {
+    const post = new Post({
+        description: req.body.post.description,
+        author: req.user._id,
+        username: req.user.username
+    });
 
-    newPost.author = req.user._id;
-    newPost.username = req.user.username;
-
-    if(req.file) {
-
-        const result = await uploadImage(
-            req.file.buffer ,
-            "linkedin-clone/posts"
-        );
-
-        newPost.image = {
-            url: result.secure_url,
-            filename: result.public_id
-        };
+    if (req.file) {
+        post.image = await uploadImage(req.file.buffer, POST_FOLDER);
     }
 
-    await newPost.save();
+    await post.save();
 
-    req.flash("success" , "New Post Created");
+    req.flash('success', 'New post created!');
     res.redirect('/');
-}
+};
 
-module.exports.renderEditForm = async(req , res) => {
-    const { id } = req.params;
-    const post = await Posts.findById(id);
+module.exports.renderEditForm = async (req, res) => {
+    const post = await Post.findById(req.params.id);
 
-    if(!post) {
-        req.flash("error" , "Post not found!");
-        return res.redirect("/");
+    if (!post) {
+        throw new ExpressError(404, 'Post not found!');
     }
 
-    res.render('posts/edit.ejs' , { post });
-}
+    res.render('posts/edit.ejs', { post });
+};
 
-module.exports.updatedPost = async(req , res) => {
-    const { id } = req.params;
-    const updatedPost = await Posts.findByIdAndUpdate(id , req.body.post , {new : true});
+module.exports.updatePost = async (req, res) => {
+    const post = await Post.findById(req.params.id);
 
-    if(!updatedPost) {
-        throw new ExpressError(404 , "Post not found");
+    if (!post) {
+        throw new ExpressError(404, 'Post not found!');
     }
 
-    if(req.file) {
-        const result = await uploadImage(req.file.buffer , "linkedin-clone/posts");
+    post.description = req.body.post.description;
 
-        updatedPost.image = {
-            url: result.secure_url,
-            filename: result.public_id
-        };
+    if (req.file) {
+        post.image = await uploadImage(req.file.buffer, POST_FOLDER);
     }
 
-    req.flash("success" , "Post Updated successfully");
-    res.redirect(`/home/${updatedPost._id}`);
-}
+    await post.save();
 
-module.exports.destroyRoute = async(req , res) => {
-    const { id } = req.params;
-    const deletePost = await Posts.findByIdAndDelete(id);
+    req.flash('success', 'Post updated successfully!');
+    res.redirect(`/home/${post._id}`);
+};
 
-    if(!deletePost) {
-        throw new ExpressError(404 , "Post not found");
+module.exports.destroyPost = async (req, res) => {
+    const post = await Post.findByIdAndDelete(req.params.id);
+
+    if (!post) {
+        throw new ExpressError(404, 'Post not found!');
     }
 
-    req.flash("success" , "Post deleted!!");
+    // Do not leave the post's comments behind in the database
+    await Comment.deleteMany({ _id: { $in: post.comments } });
+
+    req.flash('success', 'Post deleted!');
     res.redirect('/');
-}
+};

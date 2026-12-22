@@ -32,7 +32,8 @@
                     </small>
                 </div>
 
-                <div class="dropdown post-options ms-auto">
+                <% if(currUser && post.author._id.equals(currUser._id)) { %>
+<div class="dropdown post-options ms-auto">
                     <button
                         class="btn p-0 border-0 bg-transparent"
                         type="button"
@@ -74,6 +75,7 @@
                         </li>
                     </ul>
                 </div>
+<% } %>
             </div>
 
             <img
@@ -129,16 +131,6 @@
                     <span>Share</span>
                 </button>
             </div>
-
-            <!-- <div class="mb-3 offset-1">
-                <label for="exampleFormControlTextarea1" class="form-label">Comment</label>
-                <div class="comment d-flex">
-                    <textarea class="form-control" id="exampleFormControlTextarea1" rows="3"></textarea>
-                    <div class="send">
-                        <i class="fa-solid fa-paper-plane "></i>
-                    </div>
-                </div>
-            </div> -->
 
             <div class="border-top">
                 <form
@@ -222,7 +214,8 @@
                                 </div>
                             </div>
 
-                            <!-- Vertical Ellipsis Dropdown Options Menu -->
+                            <% if(currUser && comment.author && comment.author._id.equals(currUser._id)) { %>
+<!-- Vertical Ellipsis Dropdown Options Menu -->
                             <div
                                 class="dropdown position-absolute top-0 end-0 mt-2 me-2"
                             >
@@ -240,12 +233,13 @@
                                     style="font-size: 13px;"
                                 >
                                     <!-- Edit triggers a generic JavaScript prompt box to inline edit the comment text value -->
-                                    <% if(currUser) { %>
-
+                                    
                                         <li>
                                             <button
-                                                class="dropdown-item py-1 text-primary d-flex align-items-center"
-                                                onclick="editComment('<%= post._id %>', '<%= comment._id %>', '<%= comment.text %>')"
+                                                type="button" class="dropdown-item py-1 text-primary d-flex align-items-center edit-comment-btn"
+                                                data-post-id="<%= post._id %>"
+                                                data-comment-id="<%= comment._id %>"
+                                                data-comment-text="<%= comment.text %>"
                                             >
                                                 <i class="fa-regular fa-pen-to-square me-2"></i>
                                                 Edit
@@ -273,10 +267,9 @@
                                                 </button>
                                             </form>
                                         </li>
-
-                                    <% } %>
                                 </ul>
                             </div>
+<% } %>
                         </div>
 
                     <% }) %>

@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const wrapAsync = require('../utils/wrapAsync.js');
 const networkController = require('../controllers/network.js');
-const { isLoggedIn } = require('../middleware.js');
+const { isLoggedIn } = require('../middleware/auth');
 
 router
     .route('/myNetwork')
@@ -24,6 +24,10 @@ router
 
 router
     .route('/jobs')
-    .get(wrapAsync(networkController.getJobs));
+    .get(networkController.getJobs);
+
+router
+    .route('/notifications')
+    .get(isLoggedIn , wrapAsync(networkController.getNotifications));
 
 module.exports = router;

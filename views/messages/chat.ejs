@@ -47,7 +47,7 @@
 
             <% messages.forEach(message => { %>
 
-                <% const isMine = message.sender._id.equals(currUser._id); %>
+                <% const isMine = message.sender.equals(currUser._id); %>
 
                 <div
                     class="d-flex <%= isMine ? 'justify-content-end' : 'justify-content-start' %>"

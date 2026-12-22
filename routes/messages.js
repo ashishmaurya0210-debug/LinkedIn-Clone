@@ -5,7 +5,7 @@ const wrapAsync = require('../utils/wrapAsync.js');
 
 const {
     isLoggedIn
-} = require('../middleware.js');
+} = require('../middleware/auth');
 
 const messageController =
     require('../controllers/messages.js');

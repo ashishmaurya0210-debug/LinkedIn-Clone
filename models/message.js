@@ -1,6 +1,4 @@
 const mongoose = require("mongoose");
-const Conversation = require("./conversation");
-const { required } = require("joi");
 const Schema = mongoose.Schema;
 
 const messageSchema = new Schema(

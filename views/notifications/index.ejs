@@ -1,0 +1,17 @@
+<% layout("layouts/boilerplates") %>
+
+<div class="container mt-4" style="max-width: 650px;">
+    <h3 class="mb-4">Notifications</h3>
+
+    <% if(requests.length === 0) { %>
+        <div class="card p-4 text-center">
+            <p class="text-muted mb-0">No new notifications.</p>
+        </div>
+    <% } %>
+
+    <% requests.forEach(person => { %>
+        <a href="/myNetwork" class="card p-3 mb-2 text-decoration-none">
+            <span><strong><%= person.username %></strong> wants to connect with you.</span>
+        </a>
+    <% }) %>
+</div>

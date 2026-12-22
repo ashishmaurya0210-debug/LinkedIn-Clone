@@ -1,2 +1,6 @@
 node_modules/
 .env
+
+# Uploads go to Cloudinary now. Files already tracked here are only
+# kept because older posts may still point at them.
+public/uploads/
