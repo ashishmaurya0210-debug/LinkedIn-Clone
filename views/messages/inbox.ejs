@@ -1,0 +1,108 @@
+<% layout("layouts/boilerplates") %>
+
+<div class="container mt-4">
+
+    <div
+        class="card mx-auto shadow-sm"
+        style="max-width: 650px;"
+    >
+
+        <div class="card-header bg-white">
+
+            <h4 class="mb-0">
+                Messaging
+            </h4>
+
+        </div>
+
+
+        <div class="card-body p-0">
+
+            <% if(conversations.length === 0) { %>
+
+                <div class="p-4 text-center text-muted">
+
+                    <i class="fa-regular fa-message fa-2xl mb-3"></i>
+
+                    <p class="mb-0">
+                        No conversations yet.
+                    </p>
+
+                </div>
+
+            <% } %>
+
+
+            <% conversations.forEach(conversation => { %>
+
+                <%
+                    const otherUser =
+                        conversation.participants.find(
+                            person =>
+                                !person._id.equals(currUser._id)
+                        );
+                %>
+
+
+                <% if(otherUser) { %>
+
+                    <a
+                        href="/messages/<%= conversation._id %>"
+                        class="text-decoration-none text-dark"
+                    >
+
+                        <div
+                            class="d-flex align-items-center p-3 border-bottom"
+                        >
+
+                            <img
+                                src="<%= otherUser.profileImage &&
+                                    otherUser.profileImage.url
+                                    ? otherUser.profileImage.url
+                                    : 'https://cdn-icons-png.flaticon.com/512/149/149071.png' %>"
+                                class="rounded-circle object-fit-cover me-3"
+                                style="width: 50px; height: 50px;"
+                                alt="User"
+                            >
+
+
+                            <div class="flex-grow-1">
+
+                                <h6 class="mb-1">
+                                    <%= otherUser.username %>
+                                </h6>
+
+
+                                <% if(conversation.lastMessage) { %>
+
+                                    <p
+                                        class="text-muted small mb-0 text-truncate"
+                                    >
+
+                                        <%= conversation.lastMessage.text %>
+
+                                    </p>
+
+                                <% } else { %>
+
+                                    <p class="text-muted small mb-0">
+                                        Start a conversation
+                                    </p>
+
+                                <% } %>
+
+                            </div>
+
+                        </div>
+
+                    </a>
+
+                <% } %>
+
+            <% }) %>
+
+        </div>
+
+    </div>
+
+</div>

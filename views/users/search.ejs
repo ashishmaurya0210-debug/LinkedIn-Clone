@@ -1,0 +1,49 @@
+<% layout("layouts/boilerplates") %>
+
+<div class="container mt-4">
+    <h4 class="mb-4">
+        Search results for "<%= query %>"
+    </h4>
+    <% if(users.length === 0) { %>
+        <div class="card p-4 text-center">
+            <p class="text-muted mb-0">
+                No users found.
+            </p>
+        </div>
+    <% } %>
+    <% users.forEach(person => { %>
+        <div
+            class="card p-3 mb-3 shadow-sm border-0"
+            style="border-radius: 8px;"
+        >
+            <div class="d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center">
+                    <img
+                        src="<%= person.profileImage && person.profileImage.url
+                            ? person.profileImage.url
+                            : 'https://cdn-icons-png.flaticon.com/512/149/149071.png' %>"
+                        class="rounded-circle object-fit-cover me-3"
+                        style="width: 55px; height: 55px;"
+                        alt="Profile"
+                    >
+                    <div>
+                        <h6 class="mb-1">
+                            <%= person.username %>
+                        </h6>
+                        <% if(person.headline) { %>
+                            <small class="text-muted">
+                                <%= person.headline %>
+                            </small>
+                        <% } %>
+                    </div>
+                </div>
+                <a
+                    href="/profile/<%= person._id %>"
+                    class="btn btn-outline-primary rounded-pill"
+                >
+                    View Profile
+                </a>
+            </div>
+        </div>
+    <% }) %>
+</div>

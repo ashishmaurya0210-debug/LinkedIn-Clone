@@ -15,7 +15,6 @@ const flash = require('connect-flash');
 
 const User = require('./models/user');
 
-
 //route files
 const postRoutes = require('./routes/posts.js');
 const commentRoutes = require('./routes/comments.js');
@@ -23,7 +22,7 @@ const userRoutes = require('./routes/users.js');
 const likeRoutes = require('./routes/like.js');
 const profileRoute = require('./routes/profile.js');
 const networkRoute = require('./routes/network.js');
-
+const messageRoutes = require('./routes/messages.js');
 
 //socket.io
 const http = require('http');
@@ -32,27 +31,44 @@ const { Server } = require('socket.io');
 
 const io = new Server(server);
 
-
 //make io available inside controllers
 app.set("io" , io);
 
-
 io.on("connection", (socket) => {
+
     console.log("Connected:", socket.id);
 
+    const userId =
+        socket.request.session?.userId;
+
+    console.log("Socket User ID:", userId);
+
+    if(userId) {
+
+        socket.join(`user:${userId}`);
+
+        console.log(
+            `${socket.id} joined user:${userId}`
+        );
+    }
+
+
     socket.on("join-post", (postId) => {
+
         if(!postId) {
             return;
         }
 
         socket.join(postId);
-
-        console.log(`${socket.id} joined room ${postId}`);
     });
+
 
     socket.on("disconnect", () => {
+
         console.log("Disconnected:", socket.id);
+
     });
+
 });
 
 
@@ -100,7 +116,9 @@ const sessionOptions = {
 
 //cookie and session
 app.use(cookieParser("mysecretkey"));
-app.use(session(sessionOptions));
+const sessionMiddleware = session(sessionOptions);
+app.use(sessionMiddleware);
+io.engine.use(sessionMiddleware);
 
 
 //flash
@@ -143,6 +161,7 @@ app.use(commentRoutes);
 app.use(likeRoutes);
 app.use(profileRoute);
 app.use(networkRoute);
+app.use(messageRoutes);
 
 
 //page not found

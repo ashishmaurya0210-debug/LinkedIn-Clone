@@ -25,4 +25,8 @@ router
     .route('/logout')
     .get(userController.logoutRoute);
 
+router
+    .route('/search')
+    .get(wrapAsync(userController.searchUsers));
+
 module.exports = router;

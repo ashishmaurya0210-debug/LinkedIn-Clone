@@ -9,17 +9,7 @@ const postController = require('../controllers/posts.js');
 
 const multer = require('multer');
 
-const storage = multer.diskStorage({
-    destination: function(req , file , cb) {
-        cb(null , "public/uploads");
-    },
-
-    filename: function(req , file , cb) {
-        const uniqueName = Date.now() + "-" + file.originalname;
-
-        cb(null , uniqueName);
-    }
-});
+const storage = multer.memoryStorage();
 
 const upload = multer({ storage });
 // const {storage} = require --> this i will open when i have to do the cloud uploading
@@ -35,7 +25,7 @@ const validatePost = (req , res , next) => {
 
 router
     .route('/')
-    .get(isLoggedIn , wrapAsync(postController.index));
+    .get(wrapAsync(postController.index));
 
 router
     .route('/home/:id')

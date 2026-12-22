@@ -19,7 +19,25 @@ const userSchema = new Schema({
     email: {
         type: String,
         required: true
-    }
+    },
+    connections: [
+        {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User"
+        }
+    ],
+    sentRequests: [
+        {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User"
+        }
+    ],
+    receivedRequests: [
+        {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User"
+        }
+    ]
 });
 
 userSchema.plugin(passportLocalMongoose);

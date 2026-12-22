@@ -3,8 +3,171 @@
 <div class="container main-layout mt-4">
     <div class="row">
         <div class="col-xl-3 col-lg-3 col-md-4 col-12 mb-4">
-            <div class="sidebar-left-container">
-                <div class="mock-card p-5 m-4 text-center">Left Sidebar Placeholder</div>
+            <!-- LEFT SIDEBAR -->
+            <div class="card border shadow-sm overflow-hidden"
+                style="border-radius: 12px;">
+
+                <!-- Cover -->
+                <div
+                    style="
+                        height: 70px;
+                        background: linear-gradient(
+                            135deg,
+                            #6f8da8,
+                            #b7c9d9
+                        );
+                    "
+                ></div>
+
+
+                <!-- Profile -->
+                <div class="text-center px-3">
+
+                    <a href="/profile/<%= currUser._id %>">
+
+                        <img
+                            src="<%= currUser &&
+                                currUser.profileImage &&
+                                currUser.profileImage.url
+                                ? currUser.profileImage.url
+                                : 'https://cdn-icons-png.flaticon.com/512/149/149071.png'
+                            %>"
+
+                            class="rounded-circle object-fit-cover border border-3 border-white"
+
+                            style="
+                                width: 80px;
+                                height: 80px;
+                                margin-top: -40px;
+                            "
+
+                            alt="Profile"
+                        >
+
+                    </a>
+
+
+                    <a
+                        href="/profile/<%= currUser._id %>"
+                        class="text-decoration-none text-body"
+                    >
+
+                        <h5 class="fw-bold mt-2 mb-1">
+                            <%= currUser.username %>
+                        </h5>
+
+                    </a>
+
+
+                    <p class="text-muted small mb-3">
+
+                        <%= currUser.headline ||
+                            'MERN Stack Developer'
+                        %>
+
+                    </p>
+
+                </div>
+
+
+                <!-- Stats -->
+                <div class="border-top border-bottom">
+
+                    <
+                        href="/myNetwork"
+                        class="text-decoration-none text-body"
+                    >
+
+                        <div
+                            class="d-flex justify-content-between align-items-center px-3 py-2 sidebar-item"
+                        >
+
+                            <span class="small text-muted">
+                                Connections
+                            </span>
+
+                            <strong class="text-primary">
+
+                                <%= currUser.connections
+                                    ? currUser.connections.length
+                                    : 0
+                                %>
+
+                            </strong>
+
+                        </div>
+
+                    </a>
+
+
+                    <a
+                        href="/profile/<%= currUser._id %>"
+                        class="text-decoration-none text-body"
+                    >
+
+                        <div
+                            class="d-flex justify-content-between align-items-center px-3 py-2 sidebar-item"
+                        >
+
+                            <span class="small text-muted">
+                                View your profile
+                            </span>
+
+                            <i class="fa-solid fa-chevron-right small"></i>
+
+                        </div>
+
+                    </a>
+
+                </div>
+
+
+                <!-- Shortcuts -->
+                <div class="py-2">
+
+                    <a
+                        href="/myNetwork"
+                        class="d-flex align-items-center gap-3 px-3 py-2 text-decoration-none text-body sidebar-item"
+                    >
+
+                        <i class="fa-solid fa-user-group text-primary"></i>
+
+                        <span class="small fw-semibold">
+                            My Network
+                        </span>
+
+                    </a>
+
+
+                    <a
+                        href="/messages"
+                        class="d-flex align-items-center gap-3 px-3 py-2 text-decoration-none text-body sidebar-item"
+                    >
+
+                        <i class="fa-regular fa-message text-primary"></i>
+
+                        <span class="small fw-semibold">
+                            Messaging
+                        </span>
+
+                    </a>
+
+
+                    <a
+                        href="/profile/<%= currUser._id %>"
+                        class="d-flex align-items-center gap-3 px-3 py-2 text-decoration-none text-body sidebar-item"
+                    >
+
+                        <i class="fa-regular fa-user text-primary"></i>
+
+                        <span class="small fw-semibold">
+                            My Profile
+                        </span>
+
+                    </a>
+
+                </div>
+
             </div>
         </div>
         <div class="col-xl-6 col-lg-6 col-md-8 col-12 mb-4">

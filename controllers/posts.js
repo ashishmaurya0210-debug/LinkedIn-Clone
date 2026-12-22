@@ -1,16 +1,33 @@
 const Posts = require('../models/posts');
+const User = require('../models/user');
 const ExpressError = require('../utils/ExpressError');
+const { uploadImage } = require('../utils/uploadCloudinary.js');
 
 
 //index page
 module.exports.index = async(req , res) => {
-    const posts = await Posts.find({})
+    if(!req.user) {
+        return res.render("users/welcome.ejs");
+    }
+
+    const currentUser = await User.findById(req.user._id);
+    const allowedUser = [...currentUser.connections , currentUser._id];
+
+
+    const posts = await Posts.find({
+        author: {
+            $in : allowedUser
+        }
+    })
      .populate('author')
      .populate({
         path: 'comments',
         populate: {
             path: 'author'
         }
+     })
+     .sort({
+        createdAt: -1
      });
 
      res.render('posts/home.ejs' , { posts });
@@ -42,9 +59,16 @@ module.exports.createNewPost = async(req , res) => {
     newPost.username = req.user.username;
 
     if(req.file) {
-        const url =`/uploads/${req.file.filename}`;
-        const filename = req.file.filename;
-        newPost.image = {url , filename};
+
+        const result = await uploadImage(
+            req.file.buffer ,
+            "linkedin-clone/posts"
+        );
+
+        newPost.image = {
+            url: result.secure_url,
+            filename: result.public_id
+        };
     }
 
     await newPost.save();
@@ -74,11 +98,12 @@ module.exports.updatedPost = async(req , res) => {
     }
 
     if(req.file) {
-        const url = `/uploads/${req.file.filename}`;
-        const filename = req.file.filename;
+        const result = await uploadImage(req.file.buffer , "linkedin-clone/posts");
 
-        updatedPost.image = {url , filename};
-        await updatedPost.save();
+        updatedPost.image = {
+            url: result.secure_url,
+            filename: result.public_id
+        };
     }
 
     req.flash("success" , "Post Updated successfully");

@@ -1,6 +1,7 @@
 const Posts = require('../models/posts');
 const User = require('../models/user');
 const ExpressError = require('../utils/ExpressError');
+const { uploadImage } = require('../utils/uploadCloudinary.js');
 
 module.exports.profile = async(req , res) => {
     const { id } = req.params;
@@ -25,28 +26,40 @@ module.exports.profile = async(req , res) => {
 module.exports.avatar = async(req , res) => {
     const { id } = req.params;
 
-    const updatedUser = await User.findById(id);
-
-    if(!updatedUser) {
-        throw new ExpressError(404 , "User not found!");
-    }
-
     if(!req.file) {
-        req.flash("error" , "No file uploaded");
+        req.flash(
+            "error" ,
+            "Please select an image!"
+        );
+
         return res.redirect(`/profile/${id}`);
     }
 
-    const url = `/uploads/${req.file.filename}`;
-    const filename = req.file.filename;
+    const result = await uploadImage(
+        req.file.buffer ,
+        "linkedin-clone/profiles"
+    );
 
-    updatedUser.profileImage = {
-        url,
-        filename
-    };
+    const updatedUser =
+        await User.findByIdAndUpdate(id,
+            {
+                profileImage: {
+                    url:result.secure_url,
+                    filename: result.public_id
+                }
+            }, 
+            {new: true}
+        );
 
-    await updatedUser.save();
+    if(!updatedUser) {
+        req.flash(
+            "error" ,
+            "User not found!"
+        );
+        return res.redirect("/");
+    }
 
-    req.flash("success" , "Profile-image updated!");
-    res.redirect(`/profile/${updatedUser._id}`);
-}
+    req.flash("success" , "Profile image updated!");
 
+    res.redirect(`/profile/${id}`);
+};

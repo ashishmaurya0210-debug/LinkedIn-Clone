@@ -1,93 +1,364 @@
 <nav class="navbar navbar-expand-lg bg-body-tertiary mt-1 mb-1 sticky-top">
-  <div class="container-fluid">
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarTogglerDemo01" aria-controls="navbarTogglerDemo01" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarTogglerDemo01">
-        <div class="icon-and-searchbar col-6 offset-3 d-flex align-items-center"> 
-            <a class="navbar-brand me-3" href="/">
-                <i class="fa-brands fa-linkedin fa-2xl" style="color: rgb(14, 103, 171);"></i>
-            </a>
-            <form class="d-flex w-50" role="search">
-                <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search"/>
-                <button class="btn btn-outline-success btn-sm" type="submit">Search</button>
-            </form>
-        </div>
-        <div class="navbar-options">
-            <ul class="navbar-nav ms-auto mb-2 mb-lg-0"> 
-                <li class="nav-item">
-                    <a class="nav-link active" href="/">
-                        <i class="fa-solid fa-house"></i>
-                        <span class="nav-text">Home</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/myNetwork">
-                        <i class="fa-solid fa-user-group"></i>
-                        <span class="nav-text">My Network</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/jobs">
-                        <i class="fa-solid fa-briefcase"></i>
-                        <span class="nav-text">Jobs</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/notifications">
-                        <i class="fa-regular fa-bell"></i>
-                        <span class="nav-text">Notifications</span>
-                    </a>
-                </li>
-            </ul>
-        </div>
-        <!-- Account Dropdown Section -->
-        <div class="accounts border-start ps-3">
-            <div class="dropdown">
-                <button class="btn btn-link nav-link dropdown-toggle d-flex flex-column align-items-center p-0 border-0 text-decoration-none text-muted" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                    <div class="avatar-placeholder mb-1 d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; color: #666666; font-size: 18px;">
-                        <img src="<%= currUser && currUser.profileImage ? currUser.profileImage.url : 'https://cdn-icons-png.flaticon.com/512/149/149071.png' %>" alt="<%= currUser ? currUser.username : 'User' %>" class="object-fit-cover" style="width: 24px; height: 24px; border-radius: 50%;">
-                    </div>
-                    <span class="nav-text" style="font-size: 12px;">Me</span>
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2" style="border-radius: 8px; min-width: 160px;">
-                    <% if(!currUser) { %>
-                        <li>
-                            <a class="dropdown-item py-2 fw-bold text-primary" href="/login">
-                                <i class="fa-solid fa-right-to-bracket me-2"></i>Login
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item py-2 text-muted" href="/signup">
-                                <i class="fa-solid fa-user-plus me-2"></i>Signup
-                            </a>
-                        </li>
-                    <% } else { %>
-                        <li class="px-3 pt-2">
-                            <strong><%= currUser.username %></strong>
-                        </li>
-                        <li>
-                            <a class="dropdown-item py-1 text-primary fw-semibold" href="/profile/<%= currUser._id %>">
-                                <i class="fa-regular fa-user me-2"></i>View Profile
-                            </a>
-                        </li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li>
-                            <a class="dropdown-item py-2 text-danger" href="/logout">
-                                <i class="fa-solid fa-arrow-right-from-bracket me-2"></i>Logout
-                            </a>
-                        </li>
-                    <% } %>
-                    <li><hr class="dropdown-divider"></li>
-                    <li class="px-2 py-2">
-                        <button class="btn btn-outline-secondary w-100 d-flex justify-content-center align-items-center gap-2" id="theme-toggle">
-                            <i class="fa-solid fa-moon"></i>
-                            <span>Dark Mode</span>
-                        </button>
-                    </li>
-                </ul>
+
+    <div class="container-fluid">
+
+        <!-- Mobile Toggle -->
+        <button
+            class="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#navbarTogglerDemo01"
+            aria-controls="navbarTogglerDemo01"
+            aria-expanded="false"
+            aria-label="Toggle navigation"
+        >
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+
+        <div
+            class="collapse navbar-collapse"
+            id="navbarTogglerDemo01"
+        >
+
+            <!-- LINKEDIN ICON + SEARCH BAR -->
+            <!-- POSITION KEPT SAME -->
+            <div
+                class="icon-and-searchbar col-6 offset-3 d-flex align-items-center"
+            >
+
+                <a
+                    class="navbar-brand me-3"
+                    href="/"
+                >
+                    <i
+                        class="fa-brands fa-linkedin fa-2xl"
+                        style="color: rgb(14, 103, 171);"
+                    ></i>
+                </a>
+
+
+                <form
+                    action="/search"
+                    method="GET"
+                    class="d-flex search-form"
+                >
+
+                    <input
+                        type="search"
+                        name="q"
+                        class="form-control"
+                        placeholder="Search"
+                        aria-label="Search"
+                        required
+                    >
+
+                    <button
+                        class="btn btn-outline-primary ms-2"
+                        type="submit"
+                    >
+                        Search
+                    </button>
+
+                </form>
+
             </div>
+
+
+            <!-- NAVBAR OPTIONS -->
+            <div class="navbar-options">
+
+                <ul
+                    class="navbar-nav ms-auto mb-2 mb-lg-0"
+                >
+
+                    <!-- HOME -->
+                    <li class="nav-item">
+
+                        <a
+                            class="nav-link active"
+                            href="/"
+                        >
+
+                            <i class="fa-solid fa-house"></i>
+
+                            <span class="nav-text">
+                                Home
+                            </span>
+
+                        </a>
+
+                    </li>
+
+
+                    <!-- MY NETWORK -->
+                    <li class="nav-item">
+
+                        <a
+                            class="nav-link"
+                            href="/myNetwork"
+                        >
+
+                            <i class="fa-solid fa-user-group"></i>
+
+                            <span class="nav-text">
+                                My Network
+                            </span>
+
+                        </a>
+
+                    </li>
+
+
+                    <!-- JOBS -->
+                    <li class="nav-item">
+
+                        <a
+                            class="nav-link"
+                            href="/jobs"
+                        >
+
+                            <i class="fa-solid fa-briefcase"></i>
+
+                            <span class="nav-text">
+                                Jobs
+                            </span>
+
+                        </a>
+
+                    </li>
+
+
+                    <!-- NOTIFICATIONS -->
+                    <li class="nav-item">
+
+                        <a
+                            class="nav-link"
+                            href="/notifications"
+                        >
+
+                            <i class="fa-regular fa-bell"></i>
+
+                            <span class="nav-text">
+                                Notifications
+                            </span>
+
+                        </a>
+
+                    </li>
+
+
+                    <!-- MESSAGING -->
+                    <li class="nav-item">
+
+                        <a
+                            href="/messages"
+                            class="nav-link"
+                        >
+
+                            <i class="fa-regular fa-paper-plane"></i>
+
+                            <span class="nav-text">
+                                Messaging
+                            </span>
+
+                        </a>
+
+                    </li>
+
+                </ul>
+
+            </div>
+
+
+            <!-- ACCOUNT DROPDOWN -->
+            <div class="accounts border-start ps-3">
+
+                <div class="dropdown">
+
+                    <button
+                        class="btn btn-link nav-link dropdown-toggle d-flex flex-column align-items-center p-0 border-0 text-decoration-none text-muted"
+                        type="button"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                    >
+
+                        <div
+                            class="avatar-placeholder mb-1 d-flex align-items-center justify-content-center"
+                            style="
+                                width: 24px;
+                                height: 24px;
+                                color: #666666;
+                                font-size: 18px;
+                            "
+                        >
+
+                            <img
+                                src="<%= currUser &&
+                                    currUser.profileImage &&
+                                    currUser.profileImage.url
+                                    ? currUser.profileImage.url
+                                    : 'https://cdn-icons-png.flaticon.com/512/149/149071.png'
+                                %>"
+
+                                alt="<%= currUser
+                                    ? currUser.username
+                                    : 'User'
+                                %>"
+
+                                class="object-fit-cover"
+
+                                style="
+                                    width: 24px;
+                                    height: 24px;
+                                    border-radius: 50%;
+                                "
+                            >
+
+                        </div>
+
+
+                        <span
+                            class="nav-text"
+                            style="font-size: 12px;"
+                        >
+                            Me
+                        </span>
+
+                    </button>
+
+
+                    <ul
+                        class="dropdown-menu dropdown-menu-end shadow border-0 mt-2"
+                        style="
+                            border-radius: 8px;
+                            min-width: 160px;
+                        "
+                    >
+
+                        <% if(!currUser) { %>
+
+
+                            <!-- LOGIN -->
+                            <li>
+
+                                <a
+                                    class="dropdown-item py-2 fw-bold text-primary"
+                                    href="/login"
+                                >
+
+                                    <i class="fa-solid fa-right-to-bracket me-2"></i>
+
+                                    Login
+
+                                </a>
+
+                            </li>
+
+
+                            <!-- SIGNUP -->
+                            <li>
+
+                                <a
+                                    class="dropdown-item py-2 text-muted"
+                                    href="/signup"
+                                >
+
+                                    <i class="fa-solid fa-user-plus me-2"></i>
+
+                                    Signup
+
+                                </a>
+
+                            </li>
+
+
+                        <% } else { %>
+
+
+                            <!-- USERNAME -->
+                            <li class="px-3 pt-2">
+
+                                <strong>
+                                    <%= currUser.username %>
+                                </strong>
+
+                            </li>
+
+
+                            <!-- PROFILE -->
+                            <li>
+
+                                <a
+                                    class="dropdown-item py-1 text-primary fw-semibold"
+                                    href="/profile/<%= currUser._id %>"
+                                >
+
+                                    <i class="fa-regular fa-user me-2"></i>
+
+                                    View Profile
+
+                                </a>
+
+                            </li>
+
+
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+
+
+                            <!-- LOGOUT -->
+                            <li>
+
+                                <a
+                                    class="dropdown-item py-2 text-danger"
+                                    href="/logout"
+                                >
+
+                                    <i class="fa-solid fa-arrow-right-from-bracket me-2"></i>
+
+                                    Logout
+
+                                </a>
+
+                            </li>
+
+
+                        <% } %>
+
+
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+
+
+                        <!-- THEME -->
+                        <li class="px-2 py-2">
+
+                            <button
+                                class="btn btn-outline-secondary w-100 d-flex justify-content-center align-items-center gap-2"
+                                id="theme-toggle"
+                            >
+
+                                <i class="fa-solid fa-moon"></i>
+
+                                <span>
+                                    Dark Mode
+                                </span>
+
+                            </button>
+
+                        </li>
+
+                    </ul>
+
+                </div>
+
+            </div>
+
         </div>
+
     </div>
-  </div>
+
 </nav>

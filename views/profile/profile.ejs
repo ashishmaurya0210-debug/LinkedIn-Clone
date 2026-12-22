@@ -2,195 +2,800 @@
 
 <div class="container main-layout mt-4">
     <div class="row">
+
         <!-- LEFT/MAIN PROFILE CARD COLUMN -->
         <div class="col-xl-8 col-lg-8 col-md-12 col-12 mb-4">
             
             <!-- Profile Header Card -->
-            <div class="card mb-4 border-0 shadow-sm" style="border-radius: 8px; overflow: hidden;">
-            <!-- Cover Banner Background -->
-            <div style="height: 150px; background: linear-gradient(90deg, #a0b4c8 0%, #dce6f1 100%);"></div>
+            <div
+                class="card mb-4 border-0 shadow-sm"
+                style="border-radius: 8px; overflow: hidden;"
+            >
+
+                <!-- Cover Banner Background -->
+                <div
+                    style="
+                        height: 150px;
+                        background: linear-gradient(
+                            90deg,
+                            #a0b4c8 0%,
+                            #dce6f1 100%
+                        );
+                    "
+                ></div>
     
+
                 <div class="card-body position-relative pt-0 px-4 pb-4">
+
                     <!-- Profile Image Layout Positioned overlapping banner -->
-                    <div class="position-absolute" style="top: -75px; left: 24px;">
-                        <div class="position-relative profile-avatar-container" style="width: 150px; height: 150px;">
+                    <div
+                        class="position-absolute"
+                        style="top: -75px; left: 24px;"
+                    >
+
+                        <div
+                            class="position-relative profile-avatar-container"
+                            style="width: 150px; height: 150px;"
+                        >
+
                             <!-- Main Avatar Image -->
-                            <img src="<%= user.profileImage.url || 'https://cdn-icons-png.flaticon.com/512/149/149071.png' %>" 
-                                alt="Profile Picture" 
-                                class="rounded-circle border border-4 border-white object-fit-cover shadow-sm w-100 h-100">
+                            <img
+                                src="<%= user.profileImage &&
+                                    user.profileImage.url
+                                    ? user.profileImage.url
+                                    : 'https://cdn-icons-png.flaticon.com/512/149/149071.png'
+                                %>"
+
+                                alt="Profile Picture"
+
+                                class="rounded-circle border border-4 border-white shadow-sm w-100 h-100"
+
+                                style="
+                                    object-fit: cover;
+                                    object-position: center;
+                                "
+                            >
                             
-                            <!-- Hidden Camera Upload Form Form -->
-                            <form action="/profile/<%= user._id %>/avatar" method="POST" enctype="multipart/form-data" id="avatarForm">
-                                <!-- 'accept="image/*"' prompts camera capture directly on mobile devices -->
-                                <input type="file" name="avatar" id="avatarInput" accept="image/*" class="d-none" onchange="document.getElementById('avatarForm').submit();">
+
+                            <!-- Hidden Camera Upload Form -->
+                            <form
+                                action="/profile/<%= user._id %>/avatar"
+                                method="POST"
+                                enctype="multipart/form-data"
+                                id="avatarForm"
+                            >
+
+                                <input
+                                    type="file"
+                                    name="avatar"
+                                    id="avatarInput"
+                                    accept="image/*"
+                                    class="d-none"
+                                    onchange="document.getElementById('avatarForm').submit();"
+                                >
                                 
-                                <!-- Clickable Camera Badge Icon Element -->
-                                <label typeof="button" for="avatarInput" class="position-absolute bottom-0 end-0 bg-light border rounded-circle d-flex align-items-center justify-content-center shadow-sm text-secondary hover-primary" 
-                                    style="width: 36px; height: 36px; cursor: pointer; margin-right: 4px; margin-bottom: 4px; z-index: 10;">
+
+                                <!-- Camera Badge -->
+                                <label
+                                    typeof="button"
+                                    for="avatarInput"
+                                    class="position-absolute bottom-0 end-0 bg-light border rounded-circle d-flex align-items-center justify-content-center shadow-sm text-secondary hover-primary"
+
+                                    style="
+                                        width: 36px;
+                                        height: 36px;
+                                        cursor: pointer;
+                                        margin-right: 4px;
+                                        margin-bottom: 4px;
+                                        z-index: 10;
+                                    "
+                                >
+
                                     <i class="fa-solid fa-camera"></i>
+
                                 </label>
+
                             </form>
+
                         </div>
+
                     </div>
 
-                    <!-- Profile Bio Details Info Box -->
+
+                    <!-- Profile Bio Details -->
                     <div style="margin-top: 85px;">
-                        <h2 class="fw-bold text-dark mb-0"><%= user.username %></h2>
-                        <p class="text-secondary fs-5 mb-1"><%= user.headline || 'Member since ' + new Date(user.createdAt).getFullYear() %></p>
-                        <p class="text-muted small mb-3"><%= user.location || 'Location not specified' %></p>
+
+                        <h2 class="fw-bold text-dark mb-0">
+                            <%= user.username %>
+                        </h2>
+
+
+                        <p class="text-secondary fs-5 mb-1">
+
+                            <% if(user.headline) { %>
+
+                                <%= user.headline %>
+
+                            <% } else if(user.createdAt) { %>
+
+                                Member since
+                                <%= new Date(user.createdAt).getFullYear() %>
+
+                            <% } else { %>
+
+                                LinkedIn Member
+
+                            <% } %>
+
+                        </p>
+
+
+                        <p class="text-muted small mb-3">
+
+                            <%= user.location ||
+                                'Location not specified'
+                            %>
+
+                        </p>
                         
-                        <div class="d-flex align-items-center gap-3 border-top pt-3 mt-2 text-secondary" style="font-size: 14px;">
-                            <div><strong class="text-dark"><%= user.connectionsCount || 0 %></strong> connections</div>
-                            <div><strong class="text-dark"><%= posts.length %></strong> posts</div>
+
+                        <!-- CONNECTION + POST COUNT -->
+                        <div
+                            class="d-flex align-items-center gap-3 border-top pt-3 mt-2 text-secondary"
+                            style="font-size: 14px;"
+                        >
+
+                            <div>
+
+                                <strong
+                                    class="text-dark"
+                                    id="connectionCount"
+                                >
+
+                                    <%= user.connections
+                                        ? user.connections.length
+                                        : 0
+                                    %>
+
+                                </strong>
+
+                                connections
+
+                            </div>
+
+
+                            <div>
+
+                                <strong class="text-dark">
+                                    <%= posts.length %>
+                                </strong>
+
+                                posts
+
+                            </div>
+
                         </div>
+
                     </div>
+
                 </div>
+
+
+                <!-- CONNECT + MESSAGE BUTTONS -->
+                <div class="mb-3 p-4">
+
+                    <% if(
+                        currUser &&
+                        !currUser._id.equals(user._id)
+                    ) { %>
+
+                        <div class="d-flex gap-2">
+
+                            <form
+                                action="/network/connect/<%= user._id %>"
+                                method="POST"
+                            >
+
+                                <button
+                                    class="btn btn-primary rounded"
+                                >
+                                    Connect
+                                </button>
+
+                            </form>
+
+
+                            <form
+                                action="/messages/start/<%= user._id %>"
+                                method="POST"
+                            >
+
+                                <button
+                                    class="btn btn-outline-primary rounded"
+                                >
+
+                                    <i class="fa-regular fa-message me-1"></i>
+
+                                    Message
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    <% } %>
+
+                </div>
+
             </div>
 
+
             <!-- USER'S RECENT POSTS FEED -->
-            <h4 class="fw-bold mb-3 mt-4 text-dark"><%= user.username %>'s Activity</h4>
+            <h4 class="fw-bold mb-3 mt-4 text-dark">
+
+                <%= user.username %>'s Activity
+
+            </h4>
             
+
             <% if(posts.length === 0) { %>
-                <div class="card border-0 shadow-sm p-4 text-center text-muted" style="border-radius: 8px;">
+
+                <div
+                    class="card border-0 shadow-sm p-4 text-center text-muted"
+                    style="border-radius: 8px;"
+                >
+
                     <i class="fa-regular fa-newspaper fa-2xl mb-3 text-secondary"></i>
-                    <p class="mb-0">No posts shared yet.</p>
+
+                    <p class="mb-0">
+                        No posts shared yet.
+                    </p>
+
                 </div>
+
             <% } %>
 
+
+
             <% posts.forEach(post => { %>
-                <div class="card border-0 shadow-sm p-3 mb-4 post-card" style="border-radius: 8px;" id="post-<%= post._id %>">
-                    <!-- Post Header Card Author Layout Info -->
+
+                <div
+                    class="card border-0 shadow-sm p-3 mb-4 post-card"
+                    style="border-radius: 8px;"
+                    id="post-<%= post._id %>"
+                >
+
+                    <!-- Post Header -->
                     <div class="d-flex align-items-center mb-3">
-                        <img src="<%= user.profileImage.url || 'https://cdn-icons-png.flaticon.com/512/149/149071.png' %>" 
-                             alt="Author" class="rounded-circle object-fit-cover me-2" style="width: 48px; height: 48px;">
+
+                        <img
+                            src="<%= user.profileImage &&
+                                user.profileImage.url
+                                ? user.profileImage.url
+                                : 'https://cdn-icons-png.flaticon.com/512/149/149071.png'
+                            %>"
+
+                            alt="Author"
+
+                            class="rounded-circle object-fit-cover me-2"
+
+                            style="
+                                width: 48px;
+                                height: 48px;
+                            "
+                        >
+
+
                         <div>
-                            <h6 class="fw-bold mb-0 text-dark"><%= user.username %></h6>
-                            <small class="text-muted"><%= new Date(post.createdAt).toLocaleDateString() %></small>
+
+                            <h6 class="fw-bold mb-0 text-dark">
+                                <%= user.username %>
+                            </h6>
+
+
+                            <% if(post.createdAt) { %>
+
+                                <small class="text-muted">
+
+                                    <%= new Date(
+                                        post.createdAt
+                                    ).toLocaleDateString() %>
+
+                                </small>
+
+                            <% } %>
+
                         </div>
+
                     </div>
 
-                    <!-- Post Body Description Area -->
+
+
+                    <!-- Post Body -->
                     <div class="post-content text-dark mb-3">
-                        <p class="mb-0"><%= post.content %></p>
-                        <% if(post.image) { %>
-                            <img src="<%= post.image.url %>" alt="Post media image" class="img-fluid rounded mt-2 w-100 object-fit-cover" style="max-height: 400px;">
+
+                        <% if(post.content) { %>
+
+                            <p class="mb-0">
+                                <%= post.content %>
+                            </p>
+
                         <% } %>
+
+
+                        <% if(post.image && post.image.url) { %>
+
+                            <img
+                                src="<%= post.image.url %>"
+                                alt="Post media image"
+                                class="img-fluid rounded mt-2 w-100 post-image"
+                            >
+
+                        <% } %>
+
                     </div>
 
+
+
+                    <!-- Description -->
                     <div class="comment-description border-bottom">
+
                         <p class="m-0 small text-secondary">
                             <%= post.description %>
                         </p>
+
                     </div>
 
-                    <!-- Feed Interaction Counter Numbers Row -->
-                    <div class="d-flex align-items-center justify-content-between text-muted fs-7 border-bottom pb-2 mb-2">
-                        <span><i class="fa-solid fa-thumbs-up text-primary me-1"></i><%= post.likesCount || 0 %></span>
-                        <span><%= post.comments ? post.comments.length : 0 %> comments</span>
+
+
+                    <!-- Like + Comment Counts -->
+                    <div
+                        class="d-flex align-items-center justify-content-between text-muted fs-7 border-bottom pb-2 mb-2"
+                    >
+
+                        <span>
+
+                            <i class="fa-solid fa-thumbs-up text-primary me-1"></i>
+
+                            <%= post.likes
+                                ? post.likes.length
+                                : 0
+                            %>
+
+                        </span>
+
+
+                        <span>
+
+                            <%= post.comments
+                                ? post.comments.length
+                                : 0
+                            %>
+
+                            comments
+
+                        </span>
+
                     </div>
 
-                    <!-- Post Action Interaction Controls Buttons Row -->
-                    <div class="d-flex align-items-center justify-content-between border-top pt-1">
-                        <form action="/home/<%= post._id %>/like" method="POST" class="d-inline">
-                            <button class="btn action-btn like-toggle-btn nav-link py-2 px-3 text-decoration-none d-flex align-items-center gap-2 rounded hover-bg-light">
-                                <% if(currUser && post.likes.some(id => id.equals(currUser._id))) { %>
+
+
+                    <!-- Actions -->
+                    <div
+                        class="d-flex align-items-center justify-content-between border-top pt-1"
+                    >
+
+                        <!-- LIKE -->
+                        <form
+                            action="/home/<%= post._id %>/like"
+                            method="POST"
+                            class="d-inline"
+                        >
+
+                            <button
+                                class="btn action-btn like-toggle-btn nav-link py-2 px-3 text-decoration-none d-flex align-items-center gap-2 rounded hover-bg-light"
+                            >
+
+                                <% if(
+                                    currUser &&
+                                    post.likes &&
+                                    post.likes.some(
+                                        id =>
+                                            id.equals(
+                                                currUser._id
+                                            )
+                                    )
+                                ) { %>
+
                                     <i class="fa-solid fa-thumbs-up fa-lg text-primary"></i>
-                                    <span class="text-primary">Liked</span>
+
+                                    <span class="text-primary">
+                                        Liked
+                                    </span>
+
+
                                 <% } else { %>
+
+
                                     <i class="fa-regular fa-thumbs-up fa-lg"></i>
-                                    <span>Like</span>
+
+                                    <span>
+                                        Like
+                                    </span>
+
+
                                 <% } %>
+
                             </button>
+
                         </form>
                         
-                        <!-- Toggle Comment Trigger Button Interface -->
-                        <button class="btn btn-link nav-link text-muted py-2 px-3 text-decoration-none d-flex align-items-center gap-2 rounded hover-bg-light comment-toggle-btn" 
-                                data-post-id="<%= post._id %>">
-                            <i class="fa-regular fa-comment fa-lg"></i> Comment
+
+
+                        <!-- COMMENT -->
+                        <button
+                            class="btn btn-link nav-link text-muted py-2 px-3 text-decoration-none d-flex align-items-center gap-2 rounded hover-bg-light comment-toggle-btn"
+                            data-post-id="<%= post._id %>"
+                        >
+
+                            <i class="fa-regular fa-comment fa-lg"></i>
+
+                            Comment
+
                         </button>
 
-                        <button class="btn btn-link nav-link text-muted py-2 px-3 text-decoration-none d-flex align-items-center gap-2 rounded hover-bg-light">
-                            <i class="fa-solid fa-share fa-lg"></i> Share
+
+
+                        <!-- SHARE -->
+                        <button
+                            class="btn btn-link nav-link text-muted py-2 px-3 text-decoration-none d-flex align-items-center gap-2 rounded hover-bg-light"
+                        >
+
+                            <i class="fa-solid fa-share fa-lg"></i>
+
+                            Share
+
                         </button>
+
                     </div>
 
-                    <!-- COLLAPSIBLE COMMENTS SECTION WRAPPER BOX -->
-                    <div class="comment-section d-none mt-3 pt-3" id="comments-box-<%= post._id %>">
-                        <!-- Comment Form Input Form -->
-                        <form action="/home/<%= post._id %>/comments" method="POST" class="d-flex gap-2 mb-3">
-                            <img src="<%= currUser && currUser.profileImage.url ? currUser.profileImage.url : 'https://cdn-icons-png.flaticon.com/512/149/149071.png' %>" 
-                                 class="rounded-circle object-fit-cover" style="width: 32px; height: 32px;" alt="Current User">
+
+
+                    <!-- COMMENTS SECTION -->
+                    <div
+                        class="comment-section d-none mt-3 pt-3"
+                        id="comments-box-<%= post._id %>"
+                    >
+
+
+                        <!-- Comment Form -->
+                        <form
+                            action="/home/<%= post._id %>/comments"
+                            method="POST"
+                            class="d-flex gap-2 mb-3"
+                        >
+
+                            <img
+                                src="<%= currUser &&
+                                    currUser.profileImage &&
+                                    currUser.profileImage.url
+                                    ? currUser.profileImage.url
+                                    : 'https://cdn-icons-png.flaticon.com/512/149/149071.png'
+                                %>"
+
+                                class="rounded-circle object-fit-cover"
+
+                                style="
+                                    width: 32px;
+                                    height: 32px;
+                                "
+
+                                alt="Current User"
+                            >
+
+
                             <div class="w-100">
-                                <input type="text" name="comment[text]" class="form-control form-control-sm rounded-pill px-3" placeholder="Add a comment..." required>
+
+                                <input
+                                    type="text"
+                                    name="comment[text]"
+                                    class="form-control form-control-sm rounded-pill px-3"
+                                    placeholder="Add a comment..."
+                                    required
+                                >
+
                             </div>
-                            <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3">Post</button>
+
+
+                            <button
+                                type="submit"
+                                class="btn btn-primary btn-sm rounded-pill px-3"
+                            >
+                                Post
+                            </button>
+
                         </form>
 
-                        <!-- Loop Through Indivual Comment Entries -->
+
+
+                        <!-- Comments -->
                         <div class="comments-list d-flex flex-column gap-2">
-                            <% if (post.comments && post.comments.length > 0) { %>
+
+                            <% if(
+                                post.comments &&
+                                post.comments.length > 0
+                            ) { %>
+
+
                                 <% post.comments.forEach(comment => { %>
-                                    <div class="d-flex gap-2 align-items-start bg-light p-2 rounded-3">
-                                        <img src="<%= comment.author.profileImage.url || 'https://cdn-icons-png.flaticon.com/512/149/149071.png' %>" 
-                                             class="rounded-circle object-fit-cover mt-1" style="width: 32px; height: 32px;" alt="Comment Author">
+
+                                    <div
+                                        class="d-flex gap-2 align-items-start bg-light p-2 rounded-3"
+                                    >
+
+                                        <img
+                                            src="<%= comment.author &&
+                                                comment.author.profileImage &&
+                                                comment.author.profileImage.url
+                                                ? comment.author.profileImage.url
+                                                : 'https://cdn-icons-png.flaticon.com/512/149/149071.png'
+                                            %>"
+
+                                            class="rounded-circle object-fit-cover mt-1"
+
+                                            style="
+                                                width: 32px;
+                                                height: 32px;
+                                            "
+
+                                            alt="Comment Author"
+                                        >
+
+
                                         <div class="w-100">
-                                            <div class="d-flex justify-content-between align-items-center">
-                                                <strong class="text-dark small"><%= comment.author.username %></strong>
-                                                <small class="text-muted fs-8"><%= new Date(comment.createdAt).toLocaleDateString() %></small>
+
+                                            <div
+                                                class="d-flex justify-content-between align-items-center"
+                                            >
+
+                                                <strong class="text-dark small">
+
+                                                    <%= comment.author
+                                                        ? comment.author.username
+                                                        : 'Anonymous'
+                                                    %>
+
+                                                </strong>
+
+
+                                                <% if(comment.createdAt) { %>
+
+                                                    <small class="text-muted fs-8">
+
+                                                        <%= new Date(
+                                                            comment.createdAt
+                                                        ).toLocaleDateString() %>
+
+                                                    </small>
+
+                                                <% } %>
+
                                             </div>
-                                            <p class="mb-0 text-secondary small"><%= comment.body %></p>
+
+
+                                            <p class="mb-0 text-secondary small">
+
+                                                <%= comment.text %>
+
+                                            </p>
+
                                         </div>
+
                                     </div>
+
                                 <% }) %>
+
                             <% } %>
+
                         </div>
+
                     </div>
+
                 </div>
+
             <% }) %>
 
         </div>
 
+
+
         <!-- RIGHT SIDEBAR COLUMN -->
-        <div class="col-xl-4 col-lg-4 d-none d-lg-block mb-4">
-            <div class="sidebar-right-container d-flex flex-column gap-3">
-                <div class="card border-0 shadow-sm p-3" style="border-radius: 8px;">
-                    <h5 class="fw-bold text-dark mb-3">Profile Language</h5>
-                    <p class="text-secondary small mb-0">English</p>
+        <div
+            class="col-xl-4 col-lg-4 d-none d-lg-block mb-4"
+        >
+
+            <div
+                class="sidebar-right-container d-flex flex-column gap-3"
+            >
+
+                <div
+                    class="card border-0 shadow-sm p-3"
+                    style="border-radius: 8px;"
+                >
+
+                    <h5 class="fw-bold text-dark mb-3">
+                        Profile Language
+                    </h5>
+
+                    <p class="text-secondary small mb-0">
+                        English
+                    </p>
+
                 </div>
                 
-                <!-- Reuses the previously generated compact inline sidebar footer template -->
-                <div class="px-2 mt-2 w-100 position-relative">
+
+                <div
+                    class="px-2 mt-2 w-100 position-relative"
+                >
+
                     <%- include("../includes/footer.ejs") %>
+
                 </div>
+
             </div>
+
         </div>
+
     </div>
 </div>
 
-<!-- CLIENT-SIDE EVENT HANDLER JAVASCRIPT FOR DYNAMIC COMMENT BOX DISPLAY TOGGLING -->
-<script>
-    document.addEventListener("DOMContentLoaded", () => {
-        const toggleButtons = document.querySelectorAll(".comment-toggle-btn");
 
-        toggleButtons.forEach(button => {
-            button.addEventListener("click", () => {
-                const postId = button.getAttribute("data-post-id");
-                const commentSection = document.getElementById(`comments-box-${postId}`);
-                
-                if (commentSection) {
-                    // Toggles Bootstrap utility 'd-none' class display visibility state
-                    commentSection.classList.toggle("d-none");
-                }
+
+<!-- PROFILE / COMMENT JAVASCRIPT -->
+<script>
+
+    // Profile currently being viewed
+    window.profileUserId =
+        "<%= user._id.toString() %>";
+
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        () => {
+
+            const toggleButtons =
+                document.querySelectorAll(
+                    ".comment-toggle-btn"
+                );
+
+
+            toggleButtons.forEach(button => {
+
+                button.addEventListener(
+                    "click",
+                    () => {
+
+                        const postId =
+                            button.getAttribute(
+                                "data-post-id"
+                            );
+
+
+                        const commentSection =
+                            document.getElementById(
+                                `comments-box-${postId}`
+                            );
+
+
+                        if(commentSection) {
+
+                            commentSection.classList.toggle(
+                                "d-none"
+                            );
+
+                        }
+
+                    }
+                );
+
             });
-        });
-    });
+
+
+            /*
+             * Real-time connection count.
+             *
+             * socket.js already creates:
+             * window.socket
+             */
+
+            if(window.socket) {
+
+                // Join room for currently viewed profile
+                window.socket.emit(
+                    "join-profile",
+                    window.profileUserId
+                );
+
+
+                window.socket.on(
+                    "connection-updated",
+                    (data) => {
+
+                        if(
+                            data.userId !==
+                            window.profileUserId
+                        ) {
+                            return;
+                        }
+
+
+                        const connectionCount =
+                            document.getElementById(
+                                "connectionCount"
+                            );
+
+
+                        if(connectionCount) {
+
+                            connectionCount.textContent =
+                                data.connectionsCount;
+
+                        }
+
+                    }
+                );
+
+            }
+
+        }
+    );
+
 </script>
 
+
+
 <style>
-    .fs-7 { font-size: 13px !important; }
-    .fs-8 { font-size: 11px !important; }
+
+    .fs-7 {
+        font-size: 13px !important;
+    }
+
+
+    .fs-8 {
+        font-size: 11px !important;
+    }
+
+
     .hover-bg-light:hover {
         background-color: #f3f3f3 !important;
         color: #000000 !important;
     }
+
+
+    /*
+       Keeps exactly the same post-card layout.
+       Image is no longer cropped.
+    */
+
+    .post-image-container {
+        width: 100%;
+        max-height: 400px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        overflow: hidden;
+    }
+
+
+    .post-image-container img {
+        width: 100%;
+        max-height: 400px;
+
+        object-fit: contain;
+        object-position: center;
+    }
+
 </style>

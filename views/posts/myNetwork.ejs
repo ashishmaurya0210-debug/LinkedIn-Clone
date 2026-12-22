@@ -1,77 +1,100 @@
 <% layout("layouts/boilerplates") %>
 
-<div class="network-wrapper">
+<div class="container mt-4">
+    <h3 class="mb-4">
+        My Network
+    </h3>
 
-    <div class="network-header">
-        <h3>Make your connections here</h3>
-    </div>
+    <h5 class="mb-3">
+        Connection Requests
+    </h5>
 
-    <div class="network-container">
+    <% if(user.receivedRequests.length === 0) { %>
+        <p class="text-muted">
+            No connection requests.
+        </p>
+    <% } %>
 
-        <div class="card m-2">
-            <div class="card-body">
-                <h5 class="card-title">Rahul Sharma</h5>
-                <p class="card-text">Frontend Developer at TCS • 24 mutual connections</p>
-                <a href="#" class="btn btn-primary">Connect</a>
+    <% user.receivedRequests.forEach(person => { %>
+
+        <div class="card mb-3 p-3">
+
+            <div class="d-flex align-items-center justify-content-between">
+
+                <div class="d-flex align-items-center">
+
+                    <img
+                        src="<%= person.profileImage && person.profileImage.url
+                            ? person.profileImage.url
+                            : 'https://cdn-icons-png.flaticon.com/512/149/149071.png' %>"
+                        class="rounded-circle me-3"
+                        style="width: 50px; height: 50px; object-fit: cover;"
+                    >
+
+                    <div>
+
+                        <a
+                            href="/profile/<%= person._id %>"
+                            class="text-decoration-none text-dark"
+                        >
+
+                            <h6 class="mb-0">
+                                <%= person.username %>
+                            </h6>
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+
+                <form
+                    action="/network/accept/<%= person._id %>"
+                    method="POST"
+                >
+
+                    <button class="btn btn-primary">
+                        Accept
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+    <% }) %>
+    <hr>
+    <h5 class="mb-3">
+        Connections
+    </h5>
+
+
+    <% if(user.connections.length === 0) { %>
+        <p class="text-muted">
+            No connections yet.
+        </p>
+    <% } %>
+
+    <% user.connections.forEach(person => { %>
+        <div class="card mb-3 p-3">
+            <div class="d-flex align-items-center">
+                <img
+                    src="<%= person.profileImage && person.profileImage.url
+                        ? person.profileImage.url
+                        : 'https://cdn-icons-png.flaticon.com/512/149/149071.png' %>"
+                    class="rounded-circle me-3"
+                    style="width: 50px; height: 50px; object-fit: cover;"
+                >
+                <a
+                    href="/profile/<%= person._id %>"
+                    class="text-decoration-none text-dark"
+                >
+                    <h6 class="mb-0">
+                        <%= person.username %>
+                    </h6>
+                </a>
             </div>
         </div>
-
-        <div class="card m-2">
-            <div class="card-body">
-                <h5 class="card-title">Priya Singh</h5>
-                <p class="card-text">Software Engineer at Infosys • 18 mutual connections</p>
-                <a href="#" class="btn btn-primary">Connect</a>
-            </div>
-        </div>
-
-        <div class="card m-2">
-            <div class="card-body">
-                <h5 class="card-title">Aman Verma</h5>
-                <p class="card-text">MERN Stack Developer • 31 mutual connections</p>
-                <a href="#" class="btn btn-primary">Connect</a>
-            </div>
-        </div>
-
-        <div class="card m-2">
-            <div class="card-body">
-                <h5 class="card-title">Neha Gupta</h5>
-                <p class="card-text">UI/UX Designer at Adobe • 12 mutual connections</p>
-                <a href="#" class="btn btn-primary">Connect</a>
-            </div>
-        </div>
-
-        <div class="card m-2">
-            <div class="card-body">
-                <h5 class="card-title">Vikas Patel</h5>
-                <p class="card-text">Java Backend Developer • 20 mutual connections</p>
-                <a href="#" class="btn btn-primary">Connect</a>
-            </div>
-        </div>
-
-        <div class="card m-2">
-            <div class="card-body">
-                <h5 class="card-title">Sneha Yadav</h5>
-                <p class="card-text">Data Analyst at Accenture • 15 mutual connections</p>
-                <a href="#" class="btn btn-primary">Connect</a>
-            </div>
-        </div>
-
-        <div class="card m-2">
-            <div class="card-body">
-                <h5 class="card-title">Rohit Mishra</h5>
-                <p class="card-text">DevOps Engineer • 27 mutual connections</p>
-                <a href="#" class="btn btn-primary">Connect</a>
-            </div>
-        </div>
-
-        <div class="card m-2">
-            <div class="card-body">
-                <h5 class="card-title">Ananya Kapoor</h5>
-                <p class="card-text">Full Stack Developer at Microsoft • 42 mutual connections</p>
-                <a href="#" class="btn btn-primary">Connect</a>
-            </div>
-        </div>
-
-    </div>
-
+    <% }) %>
 </div>
