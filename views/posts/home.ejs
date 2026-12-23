@@ -182,11 +182,11 @@
                                 <img src="<%= currUser && currUser.profileImage ? currUser.profileImage.url : 'https://cdn-icons-png.flaticon.com/512/149/149071.png' %>" alt="Me" class="object-fit-cover" style="height: 40px ; width: 40px ; border-radius: 50%;">
                             </div>
                         </a>    
-                        <input type="text" class="form-control rounded-pill py-2" id="createPost" placeholder="Start a post" data-bs-toggle="modal" data-bs-target="#linkedinPostModal" style="cursor: pointer;" readonly>
+                        <input type="text" class="form-control rounded-pill py-2" id="createPost" placeholder="Start a post" data-bs-toggle="modal" data-bs-target="#postModal" style="cursor: pointer;" readonly>
                     </div>
 
                     <div class="create-post-options d-flex justify-content-between align-items-center">
-                        <div class="post-option-btn" data-bs-toggle="modal" data-bs-target="#linkedinPostModal" style="cursor: pointer;">
+                        <div class="post-option-btn" data-bs-toggle="modal" data-bs-target="#postModal" style="cursor: pointer;">
                             <label class="form-label m-0 d-flex align-items-center gap-2" style="cursor:pointer;">
                                 <i class="fa-regular fa-image fa-xl icon-photo"></i>
                                 <span>Media</span>
@@ -217,7 +217,7 @@
                 </div>
 
                 <!-- 2. THE POP-OUT COMPOSER MODAL -->
-                <div class="modal fade" id="linkedinPostModal" tabindex="-1" aria-labelledby="linkedinPostModalLabel" aria-hidden="true">
+                <div class="modal fade" id="postModal" tabindex="-1" aria-labelledby="postModalLabel" aria-hidden="true">
                     <div class="modal-dialog modal-dialog-centered modal-lg">
                         <div class="modal-content border-0 shadow-lg" style="border-radius: 12px;">
                             <div class="modal-header border-0 pb-0">
@@ -383,37 +383,37 @@
             <div class="sidebar-right-container d-flex flex-column gap-3">
                 
                 <!-- News Box -->
-                <div class="mock-card p-3 linkedin-news-box">
-                    <h4>LinkedIn News!</h4>
+                <div class="mock-card p-3 feed-news-box">
+                    <h4>Milap News</h4>
                     <ul>
-                        <div class="linkedin-border">
+                        <div class="feed-border">
                             <li>
-                                <p class="linkedin-news">Get job ready with Jobs Bootcamp</p>
-                                <p class="linkedin-views">Top News - 31,407 readers</p>
+                                <p class="feed-news">Get job ready with Jobs Bootcamp</p>
+                                <p class="feed-views">Top News - 31,407 readers</p>
                             </li>
                         </div>
-                        <div class="linkedin-border">
+                        <div class="feed-border">
                             <li>
-                                <p class="linkedin-news">The skills employers are looking for</p>
-                                <p class="linkedin-views">1d ago - 892 readers</p>
+                                <p class="feed-news">The skills employers are looking for</p>
+                                <p class="feed-views">1d ago - 892 readers</p>
                             </li>
                         </div>
-                        <div class="linkedin-border">
+                        <div class="feed-border">
                             <li>
-                                <p class="linkedin-news">How WFH is impacting women</p>
-                                <p class="linkedin-views">7h ago - 1,996 readers</p>
+                                <p class="feed-news">How WFH is impacting women</p>
+                                <p class="feed-views">7h ago - 1,996 readers</p>
                             </li>
                         </div>
-                        <div class="linkedin-border">
+                        <div class="feed-border">
                             <li>
-                                <p class="linkedin-news">IT majors rethink return to office</p>
-                                <p class="linkedin-views">2d ago - 8,555 readers</p>
+                                <p class="feed-news">IT majors rethink return to office</p>
+                                <p class="feed-views">2d ago - 8,555 readers</p>
                             </li>
                         </div>
-                        <div class="linkedin-border">
+                        <div class="feed-border">
                             <li>
-                                <p class="linkedin-news">The fastest growing jobs in India</p>
-                                <p class="linkedin-views">2d ago - 16,376 readers</p>
+                                <p class="feed-news">The fastest growing jobs in India</p>
+                                <p class="feed-views">2d ago - 16,376 readers</p>
                             </li>
                         </div>
                     </ul>

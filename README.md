@@ -1,4 +1,6 @@
-# LinkedIn Clone
+# Milap
+
+A professional networking site inspired by LinkedIn. Student project, not affiliated with LinkedIn.
 
 Node.js, Express, MongoDB, EJS and Socket.IO. Posts with images, likes, live comments, connection requests, user search and live messaging.
 

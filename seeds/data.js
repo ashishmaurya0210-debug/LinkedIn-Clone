@@ -1,7 +1,7 @@
 const samplePosts = [
   {
     username: "Ashish Maurya",
-    description: "Excited to start building my LinkedIn clone using the MERN stack. Looking forward to learning and sharing my journey! 🚀",
+    description: "Excited to start building my own networking site using the MERN stack. Looking forward to learning and sharing my journey! 🚀",
     image: {
       filename: "postImage1",
       url: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=800"

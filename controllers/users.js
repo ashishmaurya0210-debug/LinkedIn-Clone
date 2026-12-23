@@ -40,7 +40,7 @@ module.exports.signupUser = async (req, res, next) => {
         }
 
         req.session.userId = user._id.toString();
-        req.flash('success', 'Welcome to LinkedIn');
+        req.flash('success', 'Welcome to Milap');
         res.redirect('/');
     });
 };
