@@ -25,7 +25,8 @@ module.exports.errorHandler = (err, req, res, next) => {
             : 'Image could not be uploaded.';
     }
 
-    if (statusCode >= 500) {
+    // showMessage: already logged, and the message is written for visitors
+    if (statusCode >= 500 && !err.showMessage) {
         // Keep the details in the server log, not on the page
         console.error(err);
         message = 'Something went wrong!';
