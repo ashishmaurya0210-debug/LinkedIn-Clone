@@ -31,6 +31,15 @@ npm run dev            # http://localhost:8080
 | `views/` | EJS pages |
 | `public/` | CSS, browser JavaScript and images |
 
+## Google and GitHub login
+
+Both are optional. Set the client ID and secret for each one in `.env`, and register these callback addresses with the provider, once for each address the site runs on:
+
+- `http://localhost:8080/auth/google/callback`
+- `http://localhost:8080/auth/github/callback`
+
+GitHub allows one callback address per OAuth app, so use a separate app for local development.
+
 ## Deploy
 
 Start command: `npm start`. Set every variable from `.env.example` in your host's settings, except `PORT`, which the host usually sets itself.

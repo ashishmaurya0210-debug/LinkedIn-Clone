@@ -15,7 +15,21 @@ const userSchema = new Schema({
     },
     email: {
         type: String,
-        required: true
+        // Google or GitHub may not share an email
+        required: function () {
+            return !this.googleId && !this.githubId;
+        }
+    },
+    // Set when the person logs in with Google or GitHub
+    googleId: {
+        type: String,
+        unique: true,
+        sparse: true
+    },
+    githubId: {
+        type: String,
+        unique: true,
+        sparse: true
     },
     connections: [
         {

@@ -1,0 +1,19 @@
+<% if(socialLogins.google || socialLogins.github) { %>
+    <div class="d-flex align-items-center gap-2 my-3">
+        <hr class="flex-grow-1 my-0">
+        <span class="text-muted small">or</span>
+        <hr class="flex-grow-1 my-0">
+    </div>
+
+    <% if(socialLogins.google) { %>
+        <a href="/auth/google" class="btn btn-outline-secondary w-100 mb-2">
+            <i class="fa-brands fa-google me-2"></i>Continue with Google
+        </a>
+    <% } %>
+
+    <% if(socialLogins.github) { %>
+        <a href="/auth/github" class="btn btn-outline-secondary w-100">
+            <i class="fa-brands fa-github me-2"></i>Continue with GitHub
+        </a>
+    <% } %>
+<% } %>

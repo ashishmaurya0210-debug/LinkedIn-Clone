@@ -16,6 +16,7 @@ const setLocals = require('./middleware/locals');
 const { notFound, errorHandler } = require('./middleware/errors');
 
 const userRoutes = require('./routes/users');
+const authRoutes = require('./routes/auth');
 const postRoutes = require('./routes/posts');
 const commentRoutes = require('./routes/comments');
 const likeRoutes = require('./routes/like');
@@ -36,6 +37,9 @@ async function start() {
 
     // Needed for secure cookies behind a host's proxy (Render, Railway, ...)
     app.set('trust proxy', 1);
+
+    // Tells the pages which social login buttons to show
+    app.locals.socialLogins = passport.socialLogins;
 
     // Makes io available inside controllers
     app.set('io', io);
@@ -63,6 +67,7 @@ async function start() {
 
     // Routes
     app.use(userRoutes);
+    app.use(authRoutes);
     app.use(postRoutes);
     app.use(commentRoutes);
     app.use(likeRoutes);

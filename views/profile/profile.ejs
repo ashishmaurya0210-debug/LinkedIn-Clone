@@ -185,6 +185,26 @@
                 <!-- CONNECT + MESSAGE BUTTONS -->
                 <div class="mb-3 p-4">
 
+                    <!-- Own profile: add another way to log in -->
+                    <% if(isOwnProfile) { %>
+                        <div class="d-flex flex-wrap gap-2">
+                            <% if(socialLogins.google) { %>
+                                <% if(user.googleId) { %>
+                                    <span class="btn btn-outline-secondary disabled"><i class="fa-brands fa-google me-1"></i>Google connected</span>
+                                <% } else { %>
+                                    <a href="/auth/google" class="btn btn-outline-secondary"><i class="fa-brands fa-google me-1"></i>Connect Google</a>
+                                <% } %>
+                            <% } %>
+                            <% if(socialLogins.github) { %>
+                                <% if(user.githubId) { %>
+                                    <span class="btn btn-outline-secondary disabled"><i class="fa-brands fa-github me-1"></i>GitHub connected</span>
+                                <% } else { %>
+                                    <a href="/auth/github" class="btn btn-outline-secondary"><i class="fa-brands fa-github me-1"></i>Connect GitHub</a>
+                                <% } %>
+                            <% } %>
+                        </div>
+                    <% } %>
+
                     <% if(
                         currUser &&
                         !currUser._id.equals(user._id)

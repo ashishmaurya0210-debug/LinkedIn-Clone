@@ -1,3 +1,4 @@
+const passport = require('passport');
 const User = require('../models/user');
 
 module.exports.loginPage = (req, res) => {
@@ -10,6 +11,33 @@ module.exports.loginUser = (req, res) => {
 
     req.flash('success', 'Logged in successfully!');
     res.redirect(res.locals.redirectURL || '/');
+};
+
+// Where Google or GitHub sends people back to
+module.exports.socialLogin = (provider) => (req, res, next) => {
+    const wasLoggedIn = Boolean(req.user);
+    const goBackTo = wasLoggedIn ? `/profile/${req.user._id}` : '/login';
+
+    passport.authenticate(provider, (err, user, info) => {
+        if (err) {
+            // Cancelled halfway, expired, or wrong keys: details go to the log
+            console.error(`${provider} login failed:`, err.message);
+        }
+        if (err || !user) {
+            req.flash('error', info?.userMessage || 'Login did not finish. Please try again.');
+            return res.redirect(goBackTo);
+        }
+
+        req.login(user, (loginErr) => {
+            if (loginErr) {
+                return next(loginErr);
+            }
+
+            req.session.userId = user._id.toString();
+            req.flash('success', wasLoggedIn ? 'Login added to your account!' : 'Logged in successfully!');
+            res.redirect(wasLoggedIn ? goBackTo : res.locals.redirectURL || '/');
+        });
+    })(req, res, next);
 };
 
 module.exports.signupPage = (req, res) => {
